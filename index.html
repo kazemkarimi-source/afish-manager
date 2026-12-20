@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>مدیریت آفیش و حسابداری </title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <title>مدیریت آفیش و حسابداری تصویربرداری</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -787,8 +789,8 @@
       document.getElementById('calWeekdays').innerHTML = WEEKDAYS.map(w => `<div class="cal-weekday">${w}</div>`).join('');
 
       const [gy, gm, gd] = jalaliToGregorian(curYear, curMonth, 1);
-      const firstDayJS = new Date(gy, gm - 1, gd).getDay(); // 0=Sun ... 6=Sat
-      const startOffset = (firstDayJS + 1) % 7; // Sat=0
+      const firstDayJS = new Date(gy, gm - 1, gd).getDay();
+      const startOffset = (firstDayJS + 1) % 7;
       const daysInMonth = jalaliMonthDays(curYear, curMonth);
       const todayStr = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
 
@@ -812,7 +814,6 @@
       }
       document.getElementById('calDays').innerHTML = html;
 
-      // Month table
       const prefix = `${curYear}/${pad(curMonth)}/`;
       const monthList = data.bookings.filter(b => b.date.startsWith(prefix)).sort((a,b) => a.date.localeCompare(b.date));
       const tbody = document.getElementById('monthBookingsBody');
@@ -922,7 +923,7 @@
     }
 
     function saveBookingDraft() {
-      if (document.getElementById('bookingId').value) return; // Don't overwrite draft when editing existing
+      if (document.getElementById('bookingId').value) return;
       const draft = {
         date: document.getElementById('bookingDate').value,
         client: document.getElementById('bookingClient').value,
@@ -1238,7 +1239,6 @@
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const file = new File([blob], filename, { type: 'application/json' });
 
-      // On mobile (iOS/Android), Web Share API lets the user send the JSON file directly to Telegram
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
@@ -1252,7 +1252,6 @@
         }
       }
 
-      // Fallback: download JSON file and open Telegram share link with summary
       exportBackup();
       const totalFee = data.bookings.reduce((s, b) => s + (b.fee || 0), 0);
       const totalPaid = data.bookings.reduce((s, b) => s + getBookingTotalPaid(b), 0);
@@ -1289,6 +1288,13 @@
     updateClientsDatalist();
     restoreCheckDraft();
     renderCalendar();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
