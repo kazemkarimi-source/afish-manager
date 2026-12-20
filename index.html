@@ -1,1369 +1,1294 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مدیریت آفیش و حسابداری تصویربرداری</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Vazirmatn Font from Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Vazirmatn', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Vazirmatn', sans-serif;
-            background-color: #f4f6fa;
-        }
-        .fade-in {
-            animation: fadeIn 0.2s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Clean scrollbars for tables */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>مدیریت آفیش و حسابداری </title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --telegram: #0088cc;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    header p { font-size: 0.85rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-telegram { background: var(--telegram); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex: 1;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cal-title { font-size: 1.15rem; font-weight: 800; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+    .dot-free { background: #f8fafc; border: 1px solid #cbd5e1; }
+    .dot-booked { background: var(--danger); }
+    .dot-tentative { background: var(--warning); }
+    .dot-done { background: var(--success); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .cal-day {
+      min-height: 64px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+
+    .cal-day:hover { border-color: var(--primary); }
+    .cal-day.empty { background: transparent; border: none; cursor: default; }
+    .cal-day.today { border: 2px solid var(--primary); }
+    .cal-day.status-booked { background: var(--danger-bg); border-color: #fca5a5; }
+    .cal-day.status-tentative { background: var(--warning-bg); border-color: #fcd34d; }
+    .cal-day.status-done { background: var(--success-bg); border-color: #6ee7b7; }
+
+    .day-num { font-size: 0.92rem; font-weight: 800; }
+    .day-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 4px;
+      padding: 1px 4px;
+      background: rgba(255, 255, 255, 0.7);
+      margin-top: 2px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-right: 4px solid var(--primary);
+    }
+
+    .stat-box.danger { border-right-color: var(--danger); }
+    .stat-box.success { border-right-color: var(--success); }
+    .stat-box.warning { border-right-color: var(--warning); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-booked { background: var(--danger-bg); color: var(--danger); }
+    .badge-tentative { background: var(--warning-bg); color: var(--warning); }
+    .badge-done { background: var(--success-bg); color: var(--success); }
+
+    /* Forms & Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 12px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .draft-indicator {
+      font-size: 0.75rem;
+      color: var(--success);
+      font-weight: 700;
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.8rem; font-weight: 700; color: #334155; }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .gear-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gear-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+
+    .gear-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .gear-top input[type="checkbox"] { width: 18px; height: 18px; }
+
+    .gear-details {
+      display: none;
+      grid-template-columns: 70px 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .gear-item.checked .gear-details { display: grid; }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 16px 0 24px;
+      direction: ltr;
+    }
+
+    .hidden-input { display: none; }
+    .money-input { direction: ltr; text-align: left; font-weight: 700; }
+
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .cal-day { min-height: 52px; padding: 4px; }
+      .day-num { font-size: 0.82rem; }
+      header h1 { font-size: 1.05rem; }
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
-
-    <!-- ==================== STANDARD HEADER ==================== -->
-    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20">
-                    <i data-lucide="camera" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">مدیریت آفیش و حسابداری تصویربرداری</h1>
-                    <p class="text-xs text-slate-500">ثبت تقویم پروژه‌ها، چک‌لیست تجهیزات، حسابداری و پیگیری چک‌ها</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>بکاپ JSON</span>
-                </button>
-                <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                    <i data-lucide="upload" class="w-4 h-4"></i>
-                    <span>بازیابی</span>
-                    <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
-                </label>
-                <button onclick="openBookingModal()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition cursor-pointer">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>ثبت آفیش جدید</span>
-                </button>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>مدیریت آفیش و حسابداری تصویربرداری</h1>
+        <p>تقویم شمسی، چک‌لیست تجهیزات، حسابداری، ثبت پرداختی‌ها و چک</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="openBookingModal()">+ ثبت آفیش جدید</button>
+        <button class="btn-outline" onclick="exportBackup()">بکاپ JSON</button>
+        <button class="btn-telegram" onclick="sendBackupToTelegram()">بکاپ به تلگرام</button>
+        <button class="btn-outline" onclick="document.getElementById('importFile').click()">بازیابی</button>
+        <input type="file" id="importFile" class="hidden-input" accept=".json" onchange="importBackup(event)" />
+      </div>
     </header>
 
-    <!-- ==================== MAIN CONTAINER ==================== -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <datalist id="clientsDatalist"></datalist>
 
-        <!-- Standard Top Horizontal Tab Navigation -->
-        <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
-            <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition bg-brand-600 text-white shadow-sm cursor-pointer">
-                <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                <span>تقویم آفیش‌ها</span>
-            </button>
-            <button onclick="switchTab('accounting')" id="tab-btn-accounting" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="wallet" class="w-4 h-4"></i>
-                <span>وضعیت طلب‌ها و حسابداری</span>
-            </button>
-            <button onclick="switchTab('checks')" id="tab-btn-checks" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="file-text" class="w-4 h-4"></i>
-                <span>مدیریت چک‌ها</span>
-            </button>
-        </nav>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('calendar', this)">تقویم آفیش‌ها</button>
+      <button class="tab-btn" onclick="switchTab('accounting', this)">وضعیت طلب‌ها و دریافتی‌ها</button>
+      <button class="tab-btn" onclick="switchTab('checks', this)">مدیریت چک‌ها</button>
+    </div>
 
-        <!-- ==================== TAB 1: JALALI CALENDAR ==================== -->
-        <section id="tab-calendar" class="space-y-5 fade-in">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <!-- Calendar Controls -->
-                <div class="p-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <button onclick="changeMonth(-1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="ماه قبل">
-                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                        </button>
-                        <h2 id="calendar-month-title" class="text-base sm:text-lg font-extrabold text-slate-900 min-w-[140px] text-center">آذر ۱۴۰۵</h2>
-                        <button onclick="changeMonth(1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="ماه بعد">
-                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                        </button>
-                        <button onclick="goToToday()" class="mr-1 px-3 py-2 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-xl transition cursor-pointer">
-                            امروز
-                        </button>
-                    </div>
-
-                    <!-- Color Legend -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> آزاد
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> رزرو قطعی / پر
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> رزرو موقت
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> انجام شده
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Scroll wrapper for very narrow screens -->
-                <div class="overflow-x-auto">
-                    <div class="min-w-[520px]">
-                        <!-- Weekday Headers -->
-                        <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-xs font-bold text-slate-600 py-2.5">
-                            <div>شنبه</div>
-                            <div>یک‌شنبه</div>
-                            <div>دوشنبه</div>
-                            <div>سه‌شنبه</div>
-                            <div>چهارشنبه</div>
-                            <div>پنج‌شنبه</div>
-                            <div class="text-rose-600">جمعه</div>
-                        </div>
-                        <!-- Calendar Grid -->
-                        <div id="calendar-grid" class="grid grid-cols-7 gap-px bg-slate-200">
-                            <!-- Populated via JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Selected Month Bookings Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-                    <h3 class="text-base font-extrabold text-slate-900">آفیش‌های ثبت‌شده این ماه</h3>
-                    <span id="month-booking-count" class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold">۰ آفیش</span>
-                </div>
-                <div id="month-bookings-list" class="p-4 space-y-2.5">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: RECEIVABLES & ACCOUNTING ==================== -->
-        <section id="tab-accounting" class="space-y-5 hidden fade-in">
-            <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500">جمع کل آفیش‌ها</span>
-                        <div class="p-2 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="clapperboard" class="w-4 h-4"></i></div>
-                    </div>
-                    <div id="kpi-total-fee" class="text-xl font-extrabold text-slate-900">۰</div>
-                    <span class="text-[11px] text-slate-400">تومان</span>
-                </div>
-
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500">دریافتی کل</span>
-                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
-                    </div>
-                    <div id="kpi-total-paid" class="text-xl font-extrabold text-emerald-600">۰</div>
-                    <span class="text-[11px] text-slate-400">تومان</span>
-                </div>
-
-                <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-rose-700">مانده طلب کل</span>
-                        <div class="p-2 bg-rose-50 text-rose-600 rounded-xl"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
-                    </div>
-                    <div id="kpi-total-debt" class="text-xl font-extrabold text-rose-600">۰</div>
-                    <span class="text-[11px] text-rose-400">تومان</span>
-                </div>
-
-                <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-amber-800">تعداد پروژه‌های تسویه‌نشده</span>
-                        <div class="p-2 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="clock" class="w-4 h-4"></i></div>
-                    </div>
-                    <div id="kpi-unsettled-count" class="text-xl font-extrabold text-amber-600">۰</div>
-                    <span class="text-[11px] text-slate-400">پروژه</span>
-                </div>
-            </div>
-
-            <!-- Per-Studio Balance Breakdown Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-100">
-                    <h3 class="text-base font-extrabold text-slate-900">تراز مالی به تفکیک استودیو / کارفرما</h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-right">
-                        <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 whitespace-nowrap">استودیو / کارفرما</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">تعداد آفیش</th>
-                                <th class="px-4 py-3 whitespace-nowrap">جمع مبلغ (تومان)</th>
-                                <th class="px-4 py-3 whitespace-nowrap">دریافتی (تومان)</th>
-                                <th class="px-4 py-3 whitespace-nowrap">مانده طلب (تومان)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="studio-breakdown-tbody" class="divide-y divide-slate-100">
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Bookings Accounting Table with Search/Filter -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-base font-extrabold text-slate-900">ریز حساب پروژه‌ها و آفیش‌ها</h3>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="relative">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="acc-search" oninput="renderAccountingTab()" placeholder="جستجوی استودیو یا پروژه..." class="pr-9 pl-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-brand-500">
-                        </div>
-                        <select id="acc-filter" onchange="renderAccountingTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-brand-500 font-semibold">
-                            <option value="all">همه وضعیت‌ها</option>
-                            <option value="debt">فقط طلبکار</option>
-                            <option value="settled">فقط تسویه‌شده</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-right">
-                        <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 whitespace-nowrap">تاریخ</th>
-                                <th class="px-4 py-3 whitespace-nowrap">استودیو / کارفرما</th>
-                                <th class="px-4 py-3 whitespace-nowrap">پروژه</th>
-                                <th class="px-4 py-3 whitespace-nowrap">دستمزد</th>
-                                <th class="px-4 py-3 whitespace-nowrap">دریافتی</th>
-                                <th class="px-4 py-3 whitespace-nowrap">مانده طلب</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">عملیات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="accounting-bookings-tbody" class="divide-y divide-slate-100">
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: CHECKS MANAGEMENT ==================== -->
-        <section id="tab-checks" class="space-y-5 hidden fade-in">
-            <!-- Summary KPI -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-                    <span class="text-xs font-bold text-amber-800">چک‌های در جریان</span>
-                    <div id="kpi-checks-pending" class="text-xl font-extrabold text-amber-600 mt-1">۰</div>
-                    <span class="text-[11px] text-slate-400">تومان</span>
-                </div>
-                <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
-                    <span class="text-xs font-bold text-emerald-800">چک‌های وصول شده</span>
-                    <div id="kpi-checks-cleared" class="text-xl font-extrabold text-emerald-600 mt-1">۰</div>
-                    <span class="text-[11px] text-slate-400">تومان</span>
-                </div>
-                <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
-                    <span class="text-xs font-bold text-rose-800">چک‌های برگشتی</span>
-                    <div id="kpi-checks-bounced" class="text-xl font-extrabold text-rose-600 mt-1">۰</div>
-                    <span class="text-[11px] text-slate-400">تومان</span>
-                </div>
-            </div>
-
-            <!-- Add Check Form (with Auto-Save Draft) -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <h3 class="text-base font-extrabold text-slate-900">ثبت چک جدید</h3>
-                    <span id="chk-draft-indicator" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        پیش‌نویس ذخیره شد
-                    </span>
-                </div>
-                <form id="check-form" onsubmit="addCheck(event)" oninput="saveCheckDraft()" onchange="saveCheckDraft()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">صادرکننده / استودیو</label>
-                        <input type="text" id="chk-studio" list="studio-suggestions" required placeholder="مثلاً استودیو قاب اول" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">بابت پروژه</label>
-                        <input type="text" id="chk-project" placeholder="مثلاً تیزر صنعتی" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">مبلغ چک (تومان)</label>
-                        <input type="number" id="chk-amount" required min="0" placeholder="6000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">شماره صیاد / چک</label>
-                        <input type="text" id="chk-number" placeholder="16 رقم" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500 font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">تاریخ سررسید (شمسی)</label>
-                        <input type="text" id="chk-due" required placeholder="1405/10/30" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500 text-center font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">وضعیت چک</label>
-                        <select id="chk-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:border-brand-500 font-semibold">
-                            <option value="در جریان">در جریان</option>
-                            <option value="وصول شده">وصول شده</option>
-                            <option value="برگشتی">برگشتی</option>
-                        </select>
-                    </div>
-                    <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-2 pt-2">
-                        <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-sm transition cursor-pointer">
-                            ثبت چک
-                        </button>
-                        <button type="button" onclick="clearCheckDraft(true)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl transition cursor-pointer">
-                            پاک کردن پیش‌نویس
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Checks Responsive Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-base font-extrabold text-slate-900">لیست چک‌ها</h3>
-                    <span id="checks-count-badge" class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold">۰ چک</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-right">
-                        <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 whitespace-nowrap">صادرکننده / استودیو</th>
-                                <th class="px-4 py-3 whitespace-nowrap">پروژه</th>
-                                <th class="px-4 py-3 whitespace-nowrap">مبلغ (تومان)</th>
-                                <th class="px-4 py-3 whitespace-nowrap">شماره صیاد</th>
-                                <th class="px-4 py-3 whitespace-nowrap">سررسید</th>
-                                <th class="px-4 py-3 whitespace-nowrap">وضعیت</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">حذف</th>
-                            </tr>
-                        </thead>
-                        <tbody id="checks-tbody" class="divide-y divide-slate-100">
-                            <!-- Populated via JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== FOOTER ==================== -->
-        <footer class="pt-4 pb-6 text-center">
-            <p class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs text-slate-400 tracking-wide" dir="ltr">
-                designer : <span class="ml-1 font-bold text-slate-600">North_Drone</span>
-            </p>
-        </footer>
-
-    </main>
-
-    <!-- Studio Autocomplete -->
-    <datalist id="studio-suggestions"></datalist>
-
-    <!-- ==================== CENTERED MODAL: ADD / EDIT BOOKING ==================== -->
-    <div id="booking-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
-            <!-- Modal Header -->
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
-                <div class="flex flex-wrap items-center gap-2">
-                    <h3 id="booking-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">ثبت آفیش جدید</h3>
-                    <span id="bk-draft-indicator" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        پیش‌نویس ذخیره شد
-                    </span>
-                </div>
-                <button onclick="closeBookingModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Modal Body -->
-            <form id="booking-form" onsubmit="saveBooking(event)" oninput="saveBookingDraft()" onchange="saveBookingDraft()" class="p-5 overflow-y-auto space-y-4 flex-1">
-                <input type="hidden" id="bk-id">
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">تاریخ آفیش (شمسی)</label>
-                        <input type="text" id="bk-date" required placeholder="1405/09/30" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-center font-mono outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">وضعیت رزرو</label>
-                        <select id="bk-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold outline-none focus:border-brand-500">
-                            <option value="رزرو قطعی / پر" selected>🔴 رزرو قطعی / پر</option>
-                            <option value="رزرو موقت">🟡 رزرو موقت</option>
-                            <option value="انجام شده">🟢 انجام شده</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">نام استودیو / کارفرما</label>
-                        <input type="text" id="bk-studio" list="studio-suggestions" required placeholder="مثلاً استودیو قاب اول" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">عنوان پروژه</label>
-                        <input type="text" id="bk-project" required placeholder="مثلاً تیزر صنعتی" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">مبلغ پیشنهادی / توافقی (تومان)</label>
-                        <input type="number" id="bk-fee" required min="0" placeholder="6500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">مبلغ دریافت‌شده تا این لحظه (تومان)</label>
-                        <input type="number" id="bk-paid" min="0" value="0" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                    </div>
-                </div>
-
-                <!-- Services & Equipment Checklist -->
-                <div class="pt-3 border-t border-slate-100">
-                    <label class="block text-xs font-extrabold text-slate-800 mb-2.5">چک‌لیست خدمات و تجهیزات (با تعداد و توضیحات)</label>
-                    <div id="equipment-checklist" class="space-y-2">
-                        <!-- Populated via JS -->
-                    </div>
-                </div>
-
-                <!-- General Notes -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">توضیحات کلی پروژه و آفیش</label>
-                    <textarea id="bk-notes" rows="2" placeholder="ساعت حضور، لوکیشن، شرایط پرداخت و..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500"></textarea>
-                </div>
-
-                <!-- Modal Actions -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition cursor-pointer">
-                            ذخیره آفیش
-                        </button>
-                        <button type="button" id="bk-clear-draft-btn" onclick="clearBookingDraft(true)" class="px-4 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            پاک کردن پیش‌نویس
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="bk-delete-btn" onclick="deleteCurrentBooking()" class="hidden px-4 py-2.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition cursor-pointer">
-                            حذف آفیش
-                        </button>
-                        <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            بستن
-                        </button>
-                    </div>
-                </div>
-            </form>
+    <!-- Tab 1: Calendar -->
+    <section id="tab-calendar" class="tab-content active">
+      <div class="card">
+        <div class="cal-header">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn-outline btn-sm" onclick="changeMonth(-1)">ماه قبل</button>
+            <button class="btn-outline btn-sm" onclick="goToday()">امروز</button>
+            <button class="btn-outline btn-sm" onclick="changeMonth(1)">ماه بعد</button>
+          </div>
+          <div class="cal-title" id="calTitle"></div>
         </div>
-    </div>
 
-    <!-- ==================== CENTERED MODAL: QUICK PAYMENT ==================== -->
-    <div id="payment-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl fade-in">
-            <div class="flex items-center justify-between mb-2">
-                <h3 class="text-base font-extrabold text-slate-900">ثبت پرداخت جدید</h3>
-                <button onclick="closePaymentModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p id="pay-modal-desc" class="text-xs text-slate-500 mb-4"></p>
-            <form onsubmit="submitQuickPayment(event)" class="space-y-4">
-                <input type="hidden" id="pay-bk-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">مبلغ پرداختی (تومان)</label>
-                    <input type="number" id="pay-amount-input" required min="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold outline-none focus:border-emerald-500">
-                </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="flex-1 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer">ثبت دریافتی</button>
-                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">انصراف</button>
-                </div>
-            </form>
+        <div class="legend">
+          <span class="legend-item"><span class="dot dot-free"></span> آزاد</span>
+          <span class="legend-item"><span class="dot dot-booked"></span> رزرو قطعی / پر</span>
+          <span class="legend-item"><span class="dot dot-tentative"></span> رزرو موقت</span>
+          <span class="legend-item"><span class="dot dot-done"></span> انجام شده</span>
         </div>
+
+        <div class="cal-grid" id="calWeekdays"></div>
+        <div class="cal-grid" id="calDays"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:10px;">آفیش‌های ثبت‌شده در این ماه</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>تاریخ</th>
+                <th>استودیو / کارفرما</th>
+                <th>وضعیت</th>
+                <th>مبلغ (تومان)</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="monthBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Accounting -->
+    <section id="tab-accounting" class="tab-content">
+      <div class="stats-grid" id="accountingStats"></div>
+
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:10px;">خلاصه حساب بر اساس استودیو / کارفرما</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>استودیو / کارفرما</th>
+                <th>تعداد آفیش</th>
+                <th>جمع کل</th>
+                <th>دریافتی کل</th>
+                <th>مانده طلب</th>
+              </tr>
+            </thead>
+            <tbody id="studioSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" id="searchBooking" placeholder="جستجوی نام استودیو، پروژه یا تاریخ..." oninput="renderAccounting()" style="flex:1; min-width:200px;" />
+          <select id="filterBalance" onchange="renderAccounting()" style="width:auto; min-width:150px;">
+            <option value="all">همه آفیش‌ها</option>
+            <option value="debt">فقط طلبکار (تسویه‌نشده)</option>
+            <option value="paid">فقط تسویه‌شده</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>تاریخ</th>
+                <th>استودیو / پروژه</th>
+                <th>مبلغ کل</th>
+                <th>دریافت‌شده</th>
+                <th>مانده طلب</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="accountingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Checks -->
+    <section id="tab-checks" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:1rem;">ثبت چک جدید</h3>
+          <span class="draft-indicator" id="checkDraftIndicator">پیش‌نویس ذخیره شد</span>
+        </div>
+        <form id="checkForm" onsubmit="saveCheck(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>از طرف (استودیو / شخص)</label>
+              <input type="text" id="checkClient" list="clientsDatalist" required oninput="saveCheckDraft()" placeholder="نام کارفرما..." />
+            </div>
+            <div class="form-group">
+              <label>مبلغ چک (تومان)</label>
+              <input type="text" id="checkAmount" class="money-input" inputmode="numeric" required oninput="handleMoneyInput(this); saveCheckDraft();" placeholder="مثلاً 5,000,000" />
+            </div>
+            <div class="form-group">
+              <label>تاریخ سررسید (شمسی)</label>
+              <input type="text" id="checkDueDate" required oninput="saveCheckDraft()" placeholder="1405/10/30" />
+            </div>
+            <div class="form-group">
+              <label>شماره صیاد (اختیاری)</label>
+              <input type="text" id="checkSayad" oninput="saveCheckDraft()" placeholder="۱۶ رقم..." />
+            </div>
+            <div class="form-group">
+              <label>وضعیت چک</label>
+              <select id="checkStatus" onchange="saveCheckDraft()">
+                <option value="pending">در جریان (نزد من)</option>
+                <option value="cleared">وصول شده</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>توضیحات / بابت پروژه</label>
+              <input type="text" id="checkNote" oninput="saveCheckDraft()" placeholder="مثلاً پروژه عروسی..." />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-outline" onclick="clearCheckDraft()">پاک کردن پیش‌نویس</button>
+            <button type="submit" class="btn-primary">ثبت چک</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:10px;">لیست چک‌ها</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>سررسید</th>
+                <th>از طرف</th>
+                <th>مبلغ (تومان)</th>
+                <th>شماره صیاد</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="checksTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>designer : North_Drone</footer>
+  </div>
+
+  <!-- Booking Modal -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookingModalTitle">ثبت آفیش جدید</h3>
+        <span class="draft-indicator" id="bookingDraftIndicator">پیش‌نویس ذخیره شد</span>
+        <button class="btn-outline btn-sm" onclick="closeBookingModal()">بستن</button>
+      </div>
+      <form id="bookingForm" onsubmit="saveBooking(event)">
+        <input type="hidden" id="bookingId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>تاریخ آفیش (شمسی)</label>
+            <input type="text" id="bookingDate" required oninput="saveBookingDraft()" placeholder="1405/09/25" />
+          </div>
+          <div class="form-group">
+            <label>نام استودیو / کارفرما (با پیشنهاد خودکار)</label>
+            <input type="text" id="bookingClient" list="clientsDatalist" required oninput="saveBookingDraft()" placeholder="شروع به تایپ کنید..." />
+          </div>
+          <div class="form-group">
+            <label>نام پروژه (اختیاری)</label>
+            <input type="text" id="bookingProject" oninput="saveBookingDraft()" placeholder="مثلاً تیزر صنعتی..." />
+          </div>
+          <div class="form-group">
+            <label>وضعیت رزرو</label>
+            <select id="bookingStatus" onchange="saveBookingDraft()">
+              <option value="booked">رزرو قطعی / پر (قرمز)</option>
+              <option value="tentative">رزرو موقت (زرد)</option>
+              <option value="done">انجام شده (سبز)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>مبلغ کل / پیشنهادی (تومان)</label>
+            <input type="text" id="bookingFee" class="money-input" inputmode="numeric" required oninput="handleMoneyInput(this); saveBookingDraft();" placeholder="مثلاً 5,000,000" />
+          </div>
+          <div class="form-group">
+            <label>دریافتی اولیه / بیعانه (تومان)</label>
+            <input type="text" id="bookingInitialPaid" class="money-input" inputmode="numeric" oninput="handleMoneyInput(this); saveBookingDraft();" placeholder="0" />
+          </div>
+        </div>
+
+        <label style="font-size:0.85rem; font-weight:700; display:block; margin:10px 0 6px;">خدمات و تجهیزات همراه</label>
+        <div class="gear-list" id="gearContainer"></div>
+
+        <div class="form-group">
+          <label>توضیحات تکمیلی</label>
+          <textarea id="bookingNote" rows="2" oninput="saveBookingDraft()" placeholder="ساعت حضور، لوکیشن و..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="clearBookingDraft()">پاک کردن پیش‌نویس</button>
+          <button type="button" class="btn-danger" id="deleteBookingBtn" style="display:none;" onclick="deleteCurrentBooking()">حذف</button>
+          <button type="submit" class="btn-primary">ذخیره آفیش</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2 whitespace-nowrap">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toast-msg">انجام شد</span>
+  <!-- Payment Modal -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>ثبت دریافتی جدید</h3>
+        <button class="btn-outline btn-sm" onclick="closePaymentModal()">بستن</button>
+      </div>
+      <div id="paymentInfo" style="font-size:0.85rem; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:10px;"></div>
+      <form onsubmit="savePayment(event)">
+        <input type="hidden" id="payBookingId" />
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>مبلغ دریافتی (تومان)</label>
+          <input type="text" id="payAmount" class="money-input" inputmode="numeric" required oninput="handleMoneyInput(this)" placeholder="مثلاً 2,000,000" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>تاریخ دریافت (شمسی)</label>
+          <input type="text" id="payDate" required placeholder="1405/09/30" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>توضیح (مثلاً کارت به کارت / نقدی)</label>
+          <input type="text" id="payNote" placeholder="تسویه بخشی از حساب..." />
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-success">ثبت پرداخت</button>
+        </div>
+      </form>
+      <div style="margin-top:14px;">
+        <h4 style="font-size:0.85rem; margin-bottom:6px;">سوابق پرداختی این آفیش</h4>
+        <div id="paymentHistoryList" style="font-size:0.8rem;"></div>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==================== CONSTANTS & STORAGE KEYS ====================
-        const STORAGE_BOOKINGS = 'afish_std_bookings_v1';
-        const STORAGE_CHECKS = 'afish_std_checks_v1';
-        const DRAFT_BOOKING_KEY = 'afish_std_draft_booking_v1';
-        const DRAFT_CHECK_KEY = 'afish_std_draft_check_v1';
+  <script>
+    // ---------- Jalali Date Conversion ----------
+    const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const WEEKDAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
+    const GEAR_ITEMS = ['هلی‌شات', 'FPV', 'دوربین', 'لنز', 'کارت حافظه', 'گیمبال', 'میکروفون', 'نور', 'سایر'];
 
-        const JALALI_MONTHS = [
-            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
-        ];
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+      let jy = (gy <= 1600) ? 0 : 979;
+      gy -= (gy <= 1600) ? 621 : 1600;
+      let gy2 = (gm > 2) ? (gy + 1) : gy;
+      let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+      jy += 33 * Math.floor(days / 12053); days %= 12053;
+      jy += 4 * Math.floor(days / 1461); days %= 1461;
+      jy += Math.floor((days - 1) / 365);
+      if (days > 365) days = (days - 1) % 365;
+      let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+      return [jy, jm, jd];
+    }
 
-        const EQUIPMENT_ITEMS = [
-            'هلی‌شات', 'FPV', 'دوربین', 'لنز', 'کارت حافظه', 'گیمبال', 'میکروفون', 'نور', 'سایر'
-        ];
+    function jalaliToGregorian(jy, jm, jd) {
+      let gy = (jy <= 979) ? 621 : 1600;
+      jy -= (jy <= 979) ? 0 : 979;
+      let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097); days %= 146097;
+      if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+      gy += 4 * Math.floor(days / 1461); days %= 1461;
+      gy += Math.floor((days - 1) / 365);
+      if (days > 365) days = (days - 1) % 365;
+      let gd = days + 1;
+      const sal_a = [0,31,((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28,31,30,31,30,31,31,30,31,30,31];
+      let gm;
+      for (gm = 0; gm < 13; gm++) { let v = sal_a[gm]; if (gd <= v) break; gd -= v; }
+      return [gy, gm, gd];
+    }
 
-        // ==================== JALALI CALENDAR MATH ====================
-        function gregorianToJalali(gy, gm, gd) {
-            const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-            let gy2 = (gm > 2) ? (gy + 1) : gy;
-            let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
-            let jy = -1595 + (33 * Math.floor(days / 12053));
-            days %= 12053;
-            jy += 4 * Math.floor(days / 1461);
-            days %= 1461;
-            if (days > 365) {
-                jy += Math.floor((days - 1) / 365);
-                days = (days - 1) % 365;
-            }
-            let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-            let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
-            return [jy, jm, jd];
+    function isJalaliLeap(jy) {
+      return (((jy - 474) % 2820) + 474 + 38) * 682 % 2816 < 682;
+    }
+
+    function jalaliMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function formatJDate(y, m, d) { return `${y}/${pad(m)}/${pad(d)}`; }
+
+    function getTodayJalali() {
+      const now = new Date();
+      return gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    }
+
+    // ---------- Number Formatting ----------
+    function parseMoney(val) {
+      if (!val) return 0;
+      const clean = String(val).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d]/g, '');
+      return Number(clean) || 0;
+    }
+
+    function formatMoney(num) {
+      return (Number(num) || 0).toLocaleString('en-US');
+    }
+
+    function handleMoneyInput(el) {
+      const raw = parseMoney(el.value);
+      el.value = el.value.trim() === '' ? '' : formatMoney(raw);
+    }
+
+    // ---------- Storage ----------
+    const STORAGE_KEY = 'afish_manager_v2_data';
+    const BOOKING_DRAFT_KEY = 'afish_manager_booking_draft';
+    const CHECK_DRAFT_KEY = 'afish_manager_check_draft';
+
+    let data = { bookings: [], checks: [] };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) data = JSON.parse(saved);
+      if (!Array.isArray(data.bookings)) data.bookings = [];
+      if (!Array.isArray(data.checks)) data.checks = [];
+    } catch (e) { console.error(e); }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) { alert('خطا در ذخیره اطلاعات'); }
+      updateClientsDatalist();
+    }
+
+    function updateClientsDatalist() {
+      const set = new Set();
+      data.bookings.forEach(b => { if (b.client && b.client.trim()) set.add(b.client.trim()); });
+      data.checks.forEach(c => { if (c.client && c.client.trim()) set.add(c.client.trim()); });
+      const dl = document.getElementById('clientsDatalist');
+      dl.innerHTML = Array.from(set).map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // ---------- State ----------
+    const todayJ = getTodayJalali();
+    let curYear = todayJ[0];
+    let curMonth = todayJ[1];
+
+    // ---------- Tabs ----------
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'accounting') renderAccounting();
+      if (tab === 'checks') renderChecks();
+    }
+
+    // ---------- Calendar ----------
+    function changeMonth(delta) {
+      curMonth += delta;
+      if (curMonth > 12) { curMonth = 1; curYear++; }
+      if (curMonth < 1) { curMonth = 12; curYear--; }
+      renderCalendar();
+    }
+
+    function goToday() {
+      curYear = todayJ[0];
+      curMonth = todayJ[1];
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calTitle').textContent = `${JALALI_MONTHS[curMonth - 1]} ${curYear}`;
+      document.getElementById('calWeekdays').innerHTML = WEEKDAYS.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+
+      const [gy, gm, gd] = jalaliToGregorian(curYear, curMonth, 1);
+      const firstDayJS = new Date(gy, gm - 1, gd).getDay(); // 0=Sun ... 6=Sat
+      const startOffset = (firstDayJS + 1) % 7; // Sat=0
+      const daysInMonth = jalaliMonthDays(curYear, curMonth);
+      const todayStr = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = formatJDate(curYear, curMonth, d);
+        const dayBookings = data.bookings.filter(b => b.date === dStr);
+        let statusClass = '';
+        if (dayBookings.some(b => b.status === 'booked')) statusClass = 'status-booked';
+        else if (dayBookings.some(b => b.status === 'tentative')) statusClass = 'status-tentative';
+        else if (dayBookings.some(b => b.status === 'done')) statusClass = 'status-done';
+
+        const isToday = dStr === todayStr ? 'today' : '';
+        const badges = dayBookings.slice(0, 2).map(b => `<div class="day-badge">${escapeHtml(b.client)}</div>`).join('');
+        html += `<div class="cal-day ${statusClass} ${isToday}" onclick="openBookingModal('${dStr}')">
+          <div class="day-num">${d}</div>
+          <div>${badges}</div>
+        </div>`;
+      }
+      document.getElementById('calDays').innerHTML = html;
+
+      // Month table
+      const prefix = `${curYear}/${pad(curMonth)}/`;
+      const monthList = data.bookings.filter(b => b.date.startsWith(prefix)).sort((a,b) => a.date.localeCompare(b.date));
+      const tbody = document.getElementById('monthBookingsBody');
+      if (!monthList.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">آفیشی در این ماه ثبت نشده است.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = monthList.map(b => {
+        const label = b.status === 'booked' ? 'رزرو قطعی' : b.status === 'tentative' ? 'رزرو موقت' : 'انجام شده';
+        return `<tr>
+          <td>${b.date}</td>
+          <td>${escapeHtml(b.client)}${b.project ? ` <small style="color:#64748b;">(${escapeHtml(b.project)})</small>` : ''}</td>
+          <td><span class="badge badge-${b.status}">${label}</span></td>
+          <td>${formatMoney(b.fee)}</td>
+          <td>
+            <button class="btn-outline btn-sm" onclick="editBooking('${b.id}')">ویرایش</button>
+            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">ثبت پرداخت</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ---------- Gear Checklist ----------
+    function renderGearForm(selectedGear = {}) {
+      const container = document.getElementById('gearContainer');
+      container.innerHTML = GEAR_ITEMS.map((item, i) => {
+        const info = selectedGear[item] || { checked: false, qty: 1, note: '' };
+        return `<div class="gear-item ${info.checked ? 'checked' : ''}" id="gear-box-${i}">
+          <label class="gear-top">
+            <input type="checkbox" id="gear-chk-${i}" ${info.checked ? 'checked' : ''} onchange="toggleGear(${i}); saveBookingDraft();" />
+            <span>${item}</span>
+          </label>
+          <div class="gear-details">
+            <input type="number" min="1" id="gear-qty-${i}" value="${info.qty || 1}" oninput="saveBookingDraft()" placeholder="تعداد" />
+            <input type="text" id="gear-note-${i}" value="${escapeHtml(info.note || '')}" oninput="saveBookingDraft()" placeholder="توضیحات..." />
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleGear(i) {
+      const chk = document.getElementById(`gear-chk-${i}`);
+      document.getElementById(`gear-box-${i}`).classList.toggle('checked', chk.checked);
+    }
+
+    function readGearForm() {
+      const gear = {};
+      GEAR_ITEMS.forEach((item, i) => {
+        const checked = document.getElementById(`gear-chk-${i}`).checked;
+        if (checked) {
+          gear[item] = {
+            checked: true,
+            qty: Number(document.getElementById(`gear-qty-${i}`).value) || 1,
+            note: document.getElementById(`gear-note-${i}`).value.trim()
+          };
         }
+      });
+      return gear;
+    }
 
-        function jalaliToGregorian(jy, jm, jd) {
-            jy += 1595;
-            let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
-            let gy = 400 * Math.floor(days / 146097);
-            days %= 146097;
-            if (days > 36524) {
-                gy += 100 * Math.floor(--days / 36524);
-                days %= 36524;
-                if (days >= 365) days++;
-            }
-            gy += 4 * Math.floor(days / 1461);
-            days %= 1461;
-            if (days > 365) {
-                gy += Math.floor((days - 1) / 365);
-                days = (days - 1) % 365;
-            }
-            let gd = days + 1;
-            const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-            let gm = 0;
-            for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
-            return [gy, gm, gd];
+    // ---------- Booking Modal & Auto-Save Draft ----------
+    function openBookingModal(dateStr = '') {
+      document.getElementById('bookingId').value = '';
+      document.getElementById('bookingModalTitle').textContent = 'ثبت آفیش جدید';
+      document.getElementById('deleteBookingBtn').style.display = 'none';
+      document.getElementById('bookingForm').reset();
+      renderGearForm({});
+
+      const draft = loadBookingDraft();
+      if (draft) {
+        document.getElementById('bookingDate').value = dateStr || draft.date || formatJDate(curYear, curMonth, todayJ[2]);
+        document.getElementById('bookingClient').value = draft.client || '';
+        document.getElementById('bookingProject').value = draft.project || '';
+        document.getElementById('bookingStatus').value = draft.status || 'booked';
+        document.getElementById('bookingFee').value = draft.fee ? formatMoney(draft.fee) : '';
+        document.getElementById('bookingInitialPaid').value = draft.initialPaid ? formatMoney(draft.initialPaid) : '';
+        document.getElementById('bookingNote').value = draft.note || '';
+        renderGearForm(draft.gear || {});
+        document.getElementById('bookingDraftIndicator').style.display = 'inline';
+      } else {
+        document.getElementById('bookingDate').value = dateStr || formatJDate(todayJ[0], todayJ[1], todayJ[2]);
+        document.getElementById('bookingDraftIndicator').style.display = 'none';
+      }
+      document.getElementById('bookingModal').classList.add('open');
+    }
+
+    function editBooking(id) {
+      const b = data.bookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('bookingId').value = b.id;
+      document.getElementById('bookingModalTitle').textContent = 'ویرایش آفیش';
+      document.getElementById('deleteBookingBtn').style.display = 'inline-flex';
+      document.getElementById('bookingDraftIndicator').style.display = 'none';
+      document.getElementById('bookingDate').value = b.date;
+      document.getElementById('bookingClient').value = b.client;
+      document.getElementById('bookingProject').value = b.project || '';
+      document.getElementById('bookingStatus').value = b.status;
+      document.getElementById('bookingFee').value = formatMoney(b.fee);
+      document.getElementById('bookingInitialPaid').value = formatMoney(b.initialPaid || 0);
+      document.getElementById('bookingNote').value = b.note || '';
+      renderGearForm(b.gear || {});
+      document.getElementById('bookingModal').classList.add('open');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.remove('open');
+    }
+
+    function saveBookingDraft() {
+      if (document.getElementById('bookingId').value) return; // Don't overwrite draft when editing existing
+      const draft = {
+        date: document.getElementById('bookingDate').value,
+        client: document.getElementById('bookingClient').value,
+        project: document.getElementById('bookingProject').value,
+        status: document.getElementById('bookingStatus').value,
+        fee: parseMoney(document.getElementById('bookingFee').value),
+        initialPaid: parseMoney(document.getElementById('bookingInitialPaid').value),
+        note: document.getElementById('bookingNote').value,
+        gear: readGearForm()
+      };
+      try { localStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+      document.getElementById('bookingDraftIndicator').style.display = 'inline';
+    }
+
+    function loadBookingDraft() {
+      try {
+        const s = localStorage.getItem(BOOKING_DRAFT_KEY);
+        return s ? JSON.parse(s) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearBookingDraft() {
+      try { localStorage.removeItem(BOOKING_DRAFT_KEY); } catch (e) {}
+      document.getElementById('bookingForm').reset();
+      renderGearForm({});
+      document.getElementById('bookingDraftIndicator').style.display = 'none';
+    }
+
+    function saveBooking(e) {
+      e.preventDefault();
+      const id = document.getElementById('bookingId').value;
+      const obj = {
+        id: id || 'b_' + Date.now(),
+        date: document.getElementById('bookingDate').value.trim(),
+        client: document.getElementById('bookingClient').value.trim(),
+        project: document.getElementById('bookingProject').value.trim(),
+        status: document.getElementById('bookingStatus').value,
+        fee: parseMoney(document.getElementById('bookingFee').value),
+        initialPaid: parseMoney(document.getElementById('bookingInitialPaid').value),
+        note: document.getElementById('bookingNote').value.trim(),
+        gear: readGearForm(),
+        payments: []
+      };
+
+      if (id) {
+        const idx = data.bookings.findIndex(x => x.id === id);
+        if (idx > -1) {
+          obj.payments = data.bookings[idx].payments || [];
+          data.bookings[idx] = obj;
         }
+      } else {
+        data.bookings.push(obj);
+        try { localStorage.removeItem(BOOKING_DRAFT_KEY); } catch (e) {}
+      }
+      saveData();
+      closeBookingModal();
+      renderCalendar();
+      renderAccounting();
+    }
 
-        function isJalaliLeap(jy) {
-            return ((((jy - 474) % 2820) + 474 + 38) * 682) % 2816 < 682;
+    function deleteCurrentBooking() {
+      const id = document.getElementById('bookingId').value;
+      if (!id || !confirm('آیا از حذف این آفیش مطمئن هستید؟')) return;
+      data.bookings = data.bookings.filter(x => x.id !== id);
+      saveData();
+      closeBookingModal();
+      renderCalendar();
+      renderAccounting();
+    }
+
+    // ---------- Payments (Partial & Follow-up) ----------
+    function getBookingTotalPaid(b) {
+      const extra = (b.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      return (Number(b.initialPaid) || 0) + extra;
+    }
+
+    function openPaymentModal(id) {
+      const b = data.bookings.find(x => x.id === id);
+      if (!b) return;
+      const paid = getBookingTotalPaid(b);
+      const remain = Math.max(0, b.fee - paid);
+      document.getElementById('payBookingId').value = id;
+      document.getElementById('payAmount').value = remain > 0 ? formatMoney(remain) : '';
+      document.getElementById('payDate').value = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
+      document.getElementById('payNote').value = '';
+      document.getElementById('paymentInfo').innerHTML =
+        `<strong>${escapeHtml(b.client)}</strong> (${b.date})<br/>کل مبلغ: ${formatMoney(b.fee)} | دریافتی تا الان: ${formatMoney(paid)} | <strong>مانده: ${formatMoney(remain)} تومان</strong>`;
+      renderPaymentHistory(b);
+      document.getElementById('paymentModal').classList.add('open');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    function renderPaymentHistory(b) {
+      const list = [];
+      if (b.initialPaid > 0) list.push({ date: b.date, amount: b.initialPaid, note: 'دریافتی اولیه / بیعانه', initial: true });
+      (b.payments || []).forEach((p, idx) => list.push({ ...p, idx }));
+      const el = document.getElementById('paymentHistoryList');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:#64748b;">هنوز پرداختی ثبت نشده است.</div>';
+        return;
+      }
+      el.innerHTML = list.map(p => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #e2e8f0;">
+        <div><strong>${formatMoney(p.amount)} تومان</strong> <small style="color:#64748b;">(${p.date} - ${escapeHtml(p.note || '')})</small></div>
+        ${p.initial ? '' : `<button type="button" class="btn-outline btn-sm" onclick="deletePayment('${b.id}', ${p.idx})">حذف</button>`}
+      </div>`).join('');
+    }
+
+    function savePayment(e) {
+      e.preventDefault();
+      const id = document.getElementById('payBookingId').value;
+      const b = data.bookings.find(x => x.id === id);
+      if (!b) return;
+      const amount = parseMoney(document.getElementById('payAmount').value);
+      if (amount <= 0) return;
+      if (!Array.isArray(b.payments)) b.payments = [];
+      b.payments.push({
+        amount,
+        date: document.getElementById('payDate').value.trim(),
+        note: document.getElementById('payNote').value.trim()
+      });
+      saveData();
+      openPaymentModal(id);
+      renderAccounting();
+      renderCalendar();
+    }
+
+    function deletePayment(bookingId, idx) {
+      const b = data.bookings.find(x => x.id === bookingId);
+      if (!b || !confirm('این پرداختی حذف شود؟')) return;
+      b.payments.splice(idx, 1);
+      saveData();
+      openPaymentModal(bookingId);
+      renderAccounting();
+    }
+
+    // ---------- Accounting ----------
+    function renderAccounting() {
+      let totalFee = 0, totalPaid = 0, totalRemain = 0;
+      const studios = {};
+
+      data.bookings.forEach(b => {
+        const paid = getBookingTotalPaid(b);
+        const remain = b.fee - paid;
+        totalFee += b.fee;
+        totalPaid += paid;
+        if (remain > 0) totalRemain += remain;
+
+        const key = b.client.trim() || 'نامشخص';
+        if (!studios[key]) studios[key] = { count: 0, fee: 0, paid: 0 };
+        studios[key].count++;
+        studios[key].fee += b.fee;
+        studios[key].paid += paid;
+      });
+
+      const pendingChecks = data.checks.filter(c => c.status === 'pending').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      document.getElementById('accountingStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">جمع کل آفیش‌ها</div><div class="stat-value">${formatMoney(totalFee)} ت</div></div>
+        <div class="stat-box success"><div class="stat-label">کل دریافتی‌ها</div><div class="stat-value">${formatMoney(totalPaid)} ت</div></div>
+        <div class="stat-box danger"><div class="stat-label">مانده طلب کل</div><div class="stat-value">${formatMoney(totalRemain)} ت</div></div>
+        <div class="stat-box warning"><div class="stat-label">چک‌های در جریان</div><div class="stat-value">${formatMoney(pendingChecks)} ت</div></div>
+      `;
+
+      const sBody = document.getElementById('studioSummaryBody');
+      const sKeys = Object.keys(studios);
+      sBody.innerHTML = sKeys.length ? sKeys.map(k => {
+        const s = studios[k];
+        const rem = s.fee - s.paid;
+        return `<tr>
+          <td><strong>${escapeHtml(k)}</strong></td>
+          <td>${s.count}</td>
+          <td>${formatMoney(s.fee)}</td>
+          <td>${formatMoney(s.paid)}</td>
+          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${formatMoney(rem)}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center; color:#64748b;">اطلاعاتی ثبت نشده است.</td></tr>`;
+
+      const q = (document.getElementById('searchBooking').value || '').trim().toLowerCase();
+      const filter = document.getElementById('filterBalance').value;
+      const filtered = data.bookings.filter(b => {
+        const paid = getBookingTotalPaid(b);
+        const rem = b.fee - paid;
+        if (filter === 'debt' && rem <= 0) return false;
+        if (filter === 'paid' && rem > 0) return false;
+        if (q && !`${b.client} ${b.project || ''} ${b.date}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a,b) => b.date.localeCompare(a.date));
+
+      const tBody = document.getElementById('accountingTableBody');
+      tBody.innerHTML = filtered.length ? filtered.map(b => {
+        const paid = getBookingTotalPaid(b);
+        const rem = b.fee - paid;
+        return `<tr>
+          <td>${b.date}</td>
+          <td>${escapeHtml(b.client)}${b.project ? ` <small style="color:#64748b;">(${escapeHtml(b.project)})</small>` : ''}</td>
+          <td>${formatMoney(b.fee)}</td>
+          <td>${formatMoney(paid)}</td>
+          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${formatMoney(rem)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">+ ثبت دریافتی</button>
+            <button class="btn-outline btn-sm" onclick="editBooking('${b.id}')">ویرایش</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" style="text-align:center; color:#64748b;">موردی یافت نشد.</td></tr>`;
+    }
+
+    // ---------- Checks & Auto-Save Draft ----------
+    function saveCheckDraft() {
+      const draft = {
+        client: document.getElementById('checkClient').value,
+        amount: parseMoney(document.getElementById('checkAmount').value),
+        dueDate: document.getElementById('checkDueDate').value,
+        sayad: document.getElementById('checkSayad').value,
+        status: document.getElementById('checkStatus').value,
+        note: document.getElementById('checkNote').value
+      };
+      try { localStorage.setItem(CHECK_DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+      document.getElementById('checkDraftIndicator').style.display = 'inline';
+    }
+
+    function restoreCheckDraft() {
+      try {
+        const s = localStorage.getItem(CHECK_DRAFT_KEY);
+        if (!s) return;
+        const d = JSON.parse(s);
+        document.getElementById('checkClient').value = d.client || '';
+        document.getElementById('checkAmount').value = d.amount ? formatMoney(d.amount) : '';
+        document.getElementById('checkDueDate').value = d.dueDate || '';
+        document.getElementById('checkSayad').value = d.sayad || '';
+        document.getElementById('checkStatus').value = d.status || 'pending';
+        document.getElementById('checkNote').value = d.note || '';
+        document.getElementById('checkDraftIndicator').style.display = 'inline';
+      } catch (e) {}
+    }
+
+    function clearCheckDraft() {
+      try { localStorage.removeItem(CHECK_DRAFT_KEY); } catch (e) {}
+      document.getElementById('checkForm').reset();
+      document.getElementById('checkDraftIndicator').style.display = 'none';
+    }
+
+    function saveCheck(e) {
+      e.preventDefault();
+      data.checks.push({
+        id: 'c_' + Date.now(),
+        client: document.getElementById('checkClient').value.trim(),
+        amount: parseMoney(document.getElementById('checkAmount').value),
+        dueDate: document.getElementById('checkDueDate').value.trim(),
+        sayad: document.getElementById('checkSayad').value.trim(),
+        status: document.getElementById('checkStatus').value,
+        note: document.getElementById('checkNote').value.trim()
+      });
+      saveData();
+      clearCheckDraft();
+      renderChecks();
+    }
+
+    function toggleCheckStatus(id) {
+      const c = data.checks.find(x => x.id === id);
+      if (!c) return;
+      c.status = c.status === 'pending' ? 'cleared' : 'pending';
+      saveData();
+      renderChecks();
+    }
+
+    function deleteCheck(id) {
+      if (!confirm('این چک حذف شود؟')) return;
+      data.checks = data.checks.filter(x => x.id !== id);
+      saveData();
+      renderChecks();
+    }
+
+    function renderChecks() {
+      const tbody = document.getElementById('checksTableBody');
+      if (!data.checks.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">چکی ثبت نشده است.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.checks.sort((a,b) => a.dueDate.localeCompare(b.dueDate)).map(c => `<tr>
+        <td>${c.dueDate}</td>
+        <td>${escapeHtml(c.client)}${c.note ? ` <small style="color:#64748b;">(${escapeHtml(c.note)})</small>` : ''}</td>
+        <td>${formatMoney(c.amount)}</td>
+        <td>${escapeHtml(c.sayad || '-')}</td>
+        <td><span class="badge ${c.status === 'cleared' ? 'badge-done' : 'badge-tentative'}">${c.status === 'cleared' ? 'وصول شده' : 'در جریان'}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn-outline btn-sm" onclick="toggleCheckStatus('${c.id}')">${c.status === 'cleared' ? 'بازگشت به در جریان' : 'وصول شد'}</button>
+          <button class="btn-danger btn-sm" onclick="deleteCheck('${c.id}')">حذف</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    // ---------- Backup & Telegram ----------
+    function getBackupFilename() {
+      return `afish-backup-${todayJ[0]}-${pad(todayJ[1])}-${pad(todayJ[2])}.json`;
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = getBackupFilename();
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function sendBackupToTelegram() {
+      const filename = getBackupFilename();
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const file = new File([blob], filename, { type: 'application/json' });
+
+      // On mobile (iOS/Android), Web Share API lets the user send the JSON file directly to Telegram
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'بکاپ مدیریت آفیش',
+            text: `بکاپ آفیش‌ها تا تاریخ ${formatJDate(todayJ[0], todayJ[1], todayJ[2])}`
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
         }
+      }
 
-        function getJalaliMonthLength(jy, jm) {
-            if (jm <= 6) return 31;
-            if (jm <= 11) return 30;
-            return isJalaliLeap(jy) ? 30 : 29;
-        }
+      // Fallback: download JSON file and open Telegram share link with summary
+      exportBackup();
+      const totalFee = data.bookings.reduce((s, b) => s + (b.fee || 0), 0);
+      const totalPaid = data.bookings.reduce((s, b) => s + getBookingTotalPaid(b), 0);
+      const summary = `بکاپ مدیریت آفیش (${formatJDate(todayJ[0], todayJ[1], todayJ[2])})\nتعداد آفیش: ${data.bookings.length}\nجمع کل: ${formatMoney(totalFee)} تومان\nدریافتی: ${formatMoney(totalPaid)} تومان\nمانده طلب: ${formatMoney(Math.max(0, totalFee - totalPaid))} تومان\n(فایل ${filename} روی دستگاه ذخیره شد)`;
+      window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(summary)}`, '_blank');
+    }
 
-        function formatJalaliDate(jy, jm, jd) {
-            return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
-        }
-
-        function toPersianDigits(str) {
-            return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-        }
-
-        function formatMoney(num) {
-            return Number(num || 0).toLocaleString('en-US');
-        }
-
-        // ==================== APP STATE ====================
-        const now = new Date();
-        const [todayJY, todayJM, todayJD] = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-        const todayStr = formatJalaliDate(todayJY, todayJM, todayJD);
-
-        let viewYear = todayJY;
-        let viewMonth = todayJM;
-        let bookings = [];
-        let checks = [];
-
-        function getSampleBookings() {
-            const d1 = formatJalaliDate(todayJY, todayJM, Math.min(todayJD + 2, 28));
-            const d2 = formatJalaliDate(todayJY, todayJM, Math.min(todayJD + 5, 28));
-            const d3 = formatJalaliDate(todayJY, todayJM, Math.max(todayJD - 2, 1));
-            return [
-                {
-                    id: 'bk_1',
-                    date: d1,
-                    studio: 'استودیو قاب اول',
-                    project: 'تیزر کارخانه فولاد',
-                    status: 'رزرو قطعی / پر',
-                    fee: 8500000,
-                    paid: 2500000,
-                    equipment: [
-                        { name: 'هلی‌شات', qty: 1, note: 'Mavic 3' },
-                        { name: 'دوربین', qty: 1, note: 'Sony FX3' },
-                        { name: 'لنز', qty: 2, note: '24-70 و 70-200' }
-                    ],
-                    notes: 'شروع آفیش ساعت ۷ صبح'
-                },
-                {
-                    id: 'bk_2',
-                    date: d2,
-                    studio: 'آژانس تبلیغاتی مهر',
-                    project: 'پروژه برج آسمان',
-                    status: 'رزرو موقت',
-                    fee: 6000000,
-                    paid: 0,
-                    equipment: [
-                        { name: 'FPV', qty: 1, note: 'سینه‌ووپ داخل سالن' },
-                        { name: 'گیمبال', qty: 1, note: 'RS3 Pro' }
-                    ],
-                    notes: 'منتظر تایید نهایی مجوز'
-                },
-                {
-                    id: 'bk_3',
-                    date: d3,
-                    studio: 'استودیو تصویر نو',
-                    project: 'مستند صنعتی',
-                    status: 'انجام شده',
-                    fee: 5000000,
-                    paid: 5000000,
-                    equipment: [
-                        { name: 'دوربین', qty: 1, note: '' },
-                        { name: 'میکروفون', qty: 2, note: 'بی‌سیم' },
-                        { name: 'نور', qty: 2, note: 'LED پنل' }
-                    ],
-                    notes: 'فایل‌ها تحویل داده شد'
-                }
-            ];
-        }
-
-        function getSampleChecks() {
-            const due1 = formatJalaliDate(todayJY, todayJM === 12 ? 1 : todayJM + 1, 20);
-            const due2 = formatJalaliDate(todayJY, todayJM, Math.max(todayJD - 1, 1));
-            return [
-                {
-                    id: 'chk_1',
-                    studio: 'استودیو قاب اول',
-                    project: 'تیزر کارخانه فولاد',
-                    amount: 6000000,
-                    number: '8841259001425369',
-                    dueDate: due1,
-                    status: 'در جریان'
-                },
-                {
-                    id: 'chk_2',
-                    studio: 'استودیو تصویر نو',
-                    project: 'مستند صنعتی',
-                    amount: 5000000,
-                    number: '9910443322110055',
-                    dueDate: due2,
-                    status: 'وصول شده'
-                }
-            ];
-        }
-
-        // ==================== INIT & SAFE STORAGE ====================
-        window.onload = function () {
-            loadData();
-            buildEquipmentChecklist();
-            restoreCheckDraft();
-            renderAll();
-            if (window.lucide) lucide.createIcons();
-        };
-
-        function loadData() {
-            try {
-                const rawB = localStorage.getItem(STORAGE_BOOKINGS);
-                const rawC = localStorage.getItem(STORAGE_CHECKS);
-                if (rawB === null && rawC === null) {
-                    bookings = getSampleBookings();
-                    checks = getSampleChecks();
-                    saveData();
-                } else {
-                    bookings = rawB ? JSON.parse(rawB) : [];
-                    checks = rawC ? JSON.parse(rawC) : [];
-                    if (!Array.isArray(bookings)) bookings = [];
-                    if (!Array.isArray(checks)) checks = [];
-                }
-            } catch (err) {
-                bookings = getSampleBookings();
-                checks = getSampleChecks();
-            }
-        }
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(bookings));
-                localStorage.setItem(STORAGE_CHECKS, JSON.stringify(checks));
-            } catch (err) {
-                console.error('Storage error:', err);
-            }
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            el.classList.remove('opacity-0', 'pointer-events-none');
-            setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2200);
-        }
-
-        function switchTab(tab) {
-            ['calendar', 'accounting', 'checks'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`tab-btn-${t}`);
-                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-            });
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-btn-${tab}`);
-            activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
-            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-            renderAll();
-        }
-
-        function updateStudioSuggestions() {
-            const set = new Set();
-            bookings.forEach(b => b.studio && set.add(b.studio.trim()));
-            checks.forEach(c => c.studio && set.add(c.studio.trim()));
-            document.getElementById('studio-suggestions').innerHTML =
-                Array.from(set).map(s => `<option value="${s}">`).join('');
-        }
-
-        // ==================== TAB 1: CALENDAR ====================
-        function changeMonth(delta) {
-            viewMonth += delta;
-            if (viewMonth > 12) { viewMonth = 1; viewYear++; }
-            if (viewMonth < 1) { viewMonth = 12; viewYear--; }
-            renderCalendarTab();
-        }
-
-        function goToToday() {
-            viewYear = todayJY;
-            viewMonth = todayJM;
-            renderCalendarTab();
-        }
-
-        function renderCalendarTab() {
-            document.getElementById('calendar-month-title').textContent =
-                `${JALALI_MONTHS[viewMonth - 1]} ${toPersianDigits(viewYear)}`;
-
-            const monthLength = getJalaliMonthLength(viewYear, viewMonth);
-            const [gy, gm, gd] = jalaliToGregorian(viewYear, viewMonth, 1);
-            const firstDayGreg = new Date(gy, gm - 1, gd);
-            const startWeekday = (firstDayGreg.getDay() + 1) % 7;
-
-            const grid = document.getElementById('calendar-grid');
-            let cellsHtml = '';
-
-            for (let i = 0; i < startWeekday; i++) {
-                cellsHtml += `<div class="bg-slate-50/80 min-h-[82px]"></div>`;
-            }
-
-            for (let day = 1; day <= monthLength; day++) {
-                const dateStr = formatJalaliDate(viewYear, viewMonth, day);
-                const dayBookings = bookings.filter(b => b.date === dateStr);
-                const isToday = (dateStr === todayStr);
-
-                const hasConfirmed = dayBookings.some(b => b.status === 'رزرو قطعی / پر');
-                const hasTemp = dayBookings.some(b => b.status === 'رزرو موقت');
-                const hasDone = dayBookings.some(b => b.status === 'انجام شده');
-
-                let cellBg = 'bg-white hover:bg-slate-50';
-                let dayBadge = isToday ? 'bg-brand-600 text-white' : 'text-slate-700';
-
-                if (hasConfirmed) {
-                    cellBg = 'bg-rose-50 hover:bg-rose-100';
-                    dayBadge = 'bg-rose-600 text-white';
-                } else if (hasTemp) {
-                    cellBg = 'bg-amber-50 hover:bg-amber-100';
-                    dayBadge = 'bg-amber-500 text-white';
-                } else if (hasDone) {
-                    cellBg = 'bg-emerald-50 hover:bg-emerald-100';
-                    dayBadge = 'bg-emerald-600 text-white';
-                }
-
-                const labelsHtml = dayBookings.slice(0, 2).map(b => {
-                    const pill =
-                        b.status === 'رزرو قطعی / پر' ? 'bg-rose-600 text-white' :
-                        b.status === 'رزرو موقت' ? 'bg-amber-500 text-white' :
-                        'bg-emerald-600 text-white';
-                    return `<div class="truncate text-[10px] font-bold px-1.5 py-0.5 rounded ${pill}">${b.studio}</div>`;
-                }).join('');
-
-                const moreHtml = dayBookings.length > 2
-                    ? `<div class="text-[10px] font-bold text-slate-500 text-center">+${toPersianDigits(dayBookings.length - 2)} مورد دیگر</div>`
-                    : '';
-
-                cellsHtml += `
-                    <div onclick="openBookingModal('${dateStr}')" class="${cellBg} min-h-[82px] p-1.5 cursor-pointer transition flex flex-col gap-1">
-                        <div class="flex items-center justify-between">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${dayBadge}">${toPersianDigits(day)}</span>
-                            ${isToday ? '<span class="text-[9px] font-bold text-brand-600">امروز</span>' : ''}
-                        </div>
-                        <div class="space-y-0.5">${labelsHtml}${moreHtml}</div>
-                    </div>
-                `;
-            }
-
-            grid.innerHTML = cellsHtml;
-
-            const monthPrefix = `${viewYear}/${String(viewMonth).padStart(2, '0')}/`;
-            const monthBookings = bookings
-                .filter(b => b.date.startsWith(monthPrefix))
-                .sort((a, b) => a.date.localeCompare(b.date));
-
-            document.getElementById('month-booking-count').textContent = `${toPersianDigits(monthBookings.length)} آفیش`;
-
-            const listEl = document.getElementById('month-bookings-list');
-            if (monthBookings.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">در این ماه هیچ آفیشی ثبت نشده است. روی یکی از روزهای تقویم کلیک کنید.</div>`;
-                return;
-            }
-
-            listEl.innerHTML = monthBookings.map(b => {
-                const statusClass =
-                    b.status === 'رزرو قطعی / پر' ? 'bg-rose-100 text-rose-700' :
-                    b.status === 'رزرو موقت' ? 'bg-amber-100 text-amber-800' :
-                    'bg-emerald-100 text-emerald-700';
-
-                const eqTags = (b.equipment || []).map(eq =>
-                    `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-medium">${eq.name} <strong class="text-brand-600">×${toPersianDigits(eq.qty)}</strong>${eq.note ? ` <span class="text-slate-400">(${eq.note})</span>` : ''}</span>`
-                ).join('');
-
-                const debt = Number(b.fee || 0) - Number(b.paid || 0);
-
-                return `
-                    <div onclick="editBooking('${b.id}')" class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-400 bg-slate-50/40 hover:bg-white transition cursor-pointer space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-900 text-white">${toPersianDigits(b.date)}</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${statusClass}">${b.status}</span>
-                                <span class="font-extrabold text-sm text-slate-900">${b.studio}</span>
-                                <span class="text-xs text-slate-500">— ${b.project}</span>
-                            </div>
-                            <div class="flex items-center gap-3 text-xs">
-                                <span class="font-bold text-slate-800">دستمزد: ${formatMoney(b.fee)}</span>
-                                <span class="font-bold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-                                    ${debt > 0 ? `مانده: ${formatMoney(debt)}` : 'تسویه شده ✓'}
-                                </span>
-                            </div>
-                        </div>
-                        ${eqTags ? `<div class="flex flex-wrap gap-1.5">${eqTags}</div>` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==================== EQUIPMENT CHECKLIST ====================
-        function buildEquipmentChecklist() {
-            const container = document.getElementById('equipment-checklist');
-            container.innerHTML = EQUIPMENT_ITEMS.map((item, idx) => `
-                <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-w-[100px]">
-                        <input type="checkbox" id="eq-chk-${idx}" onchange="toggleEqInput(${idx})" class="w-4 h-4 rounded text-brand-600">
-                        <span>${item}</span>
-                    </label>
-                    <div class="flex items-center gap-1">
-                        <span class="text-[11px] text-slate-400">تعداد:</span>
-                        <input type="number" id="eq-qty-${idx}" min="1" value="1" disabled class="w-14 px-2 py-1 text-xs text-center font-bold rounded-lg border border-slate-200 bg-white disabled:opacity-40 outline-none focus:border-brand-500">
-                    </div>
-                    <input type="text" id="eq-note-${idx}" disabled placeholder="توضیحات (مدل، ساعت و...)" class="flex-1 min-w-[140px] px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white disabled:opacity-40 outline-none focus:border-brand-500">
-                </div>
-            `).join('');
-        }
-
-        function toggleEqInput(idx) {
-            const checked = document.getElementById(`eq-chk-${idx}`).checked;
-            document.getElementById(`eq-qty-${idx}`).disabled = !checked;
-            document.getElementById(`eq-note-${idx}`).disabled = !checked;
-        }
-
-        function resetEquipmentChecklist() {
-            EQUIPMENT_ITEMS.forEach((_, idx) => {
-                document.getElementById(`eq-chk-${idx}`).checked = false;
-                const qty = document.getElementById(`eq-qty-${idx}`);
-                const note = document.getElementById(`eq-note-${idx}`);
-                qty.value = 1;
-                qty.disabled = true;
-                note.value = '';
-                note.disabled = true;
-            });
-        }
-
-        // ==================== BOOKING MODAL ====================
-        function openBookingModal(preDate = '') {
-            document.getElementById('booking-form').reset();
-            resetEquipmentChecklist();
-            document.getElementById('bk-id').value = '';
-            document.getElementById('bk-date').value = preDate || todayStr;
-            document.getElementById('bk-status').value = 'رزرو قطعی / پر';
-            document.getElementById('bk-paid').value = 0;
-            document.getElementById('booking-modal-title').textContent = 'ثبت آفیش جدید';
-            document.getElementById('bk-delete-btn').classList.add('hidden');
-            document.getElementById('bk-clear-draft-btn').classList.remove('hidden');
-            restoreBookingDraft(preDate);
-            document.getElementById('booking-modal').classList.remove('hidden');
-        }
-
-        function editBooking(id) {
-            const b = bookings.find(x => x.id === id);
-            if (!b) return;
-            resetEquipmentChecklist();
-            document.getElementById('bk-draft-indicator').classList.add('hidden');
-            document.getElementById('bk-clear-draft-btn').classList.add('hidden');
-            document.getElementById('bk-id').value = b.id;
-            document.getElementById('bk-date').value = b.date;
-            document.getElementById('bk-status').value = b.status;
-            document.getElementById('bk-studio').value = b.studio;
-            document.getElementById('bk-project').value = b.project;
-            document.getElementById('bk-fee').value = b.fee;
-            document.getElementById('bk-paid').value = b.paid || 0;
-            document.getElementById('bk-notes').value = b.notes || '';
-
-            EQUIPMENT_ITEMS.forEach((item, idx) => {
-                const found = (b.equipment || []).find(e => e.name === item);
-                if (found) {
-                    document.getElementById(`eq-chk-${idx}`).checked = true;
-                    const qty = document.getElementById(`eq-qty-${idx}`);
-                    const note = document.getElementById(`eq-note-${idx}`);
-                    qty.disabled = false;
-                    note.disabled = false;
-                    qty.value = found.qty || 1;
-                    note.value = found.note || '';
-                }
-            });
-
-            document.getElementById('booking-modal-title').textContent = 'ویرایش آفیش';
-            document.getElementById('bk-delete-btn').classList.remove('hidden');
-            document.getElementById('booking-modal').classList.remove('hidden');
-        }
-
-        function closeBookingModal() {
-            document.getElementById('booking-modal').classList.add('hidden');
-        }
-
-        function deleteCurrentBooking() {
-            const id = document.getElementById('bk-id').value;
-            if (!id) return;
-            bookings = bookings.filter(b => b.id !== id);
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.bookings)) {
+            data = { bookings: parsed.bookings, checks: Array.isArray(parsed.checks) ? parsed.checks : [] };
             saveData();
-            closeBookingModal();
-            renderAll();
-            showToast('آفیش حذف شد');
+            renderCalendar();
+            renderAccounting();
+            renderChecks();
+            alert('بکاپ با موفقیت بازیابی شد.');
+          } else {
+            alert('فرمت فایل نامعتبر است.');
+          }
+        } catch (err) {
+          alert('خطا در خواندن فایل بکاپ.');
         }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
 
-        function saveBooking(e) {
-            e.preventDefault();
-            const id = document.getElementById('bk-id').value;
-            const equipment = [];
-
-            EQUIPMENT_ITEMS.forEach((item, idx) => {
-                if (!document.getElementById(`eq-chk-${idx}`).checked) return;
-                equipment.push({
-                    name: item,
-                    qty: Number(document.getElementById(`eq-qty-${idx}`).value) || 1,
-                    note: document.getElementById(`eq-note-${idx}`).value.trim()
-                });
-            });
-
-            const data = {
-                id: id || ('bk_' + Date.now()),
-                date: document.getElementById('bk-date').value.trim(),
-                status: document.getElementById('bk-status').value,
-                studio: document.getElementById('bk-studio').value.trim(),
-                project: document.getElementById('bk-project').value.trim(),
-                fee: Number(document.getElementById('bk-fee').value) || 0,
-                paid: Number(document.getElementById('bk-paid').value) || 0,
-                equipment,
-                notes: document.getElementById('bk-notes').value.trim()
-            };
-
-            if (id) {
-                const idx = bookings.findIndex(b => b.id === id);
-                if (idx !== -1) bookings[idx] = data;
-                showToast('آفیش ویرایش شد');
-            } else {
-                bookings.push(data);
-                clearBookingDraft(false);
-                showToast('آفیش جدید ثبت شد');
-            }
-
-            saveData();
-            closeBookingModal();
-            renderAll();
-        }
-
-        // ==================== AUTO-SAVE DRAFTS ====================
-        function saveBookingDraft() {
-            if (document.getElementById('bk-id').value) return;
-
-            const equipment = {};
-            EQUIPMENT_ITEMS.forEach((item, idx) => {
-                if (document.getElementById(`eq-chk-${idx}`).checked) {
-                    equipment[item] = {
-                        qty: Number(document.getElementById(`eq-qty-${idx}`).value) || 1,
-                        note: document.getElementById(`eq-note-${idx}`).value
-                    };
-                }
-            });
-
-            const draft = {
-                date: document.getElementById('bk-date').value,
-                status: document.getElementById('bk-status').value,
-                studio: document.getElementById('bk-studio').value,
-                project: document.getElementById('bk-project').value,
-                fee: document.getElementById('bk-fee').value,
-                paid: document.getElementById('bk-paid').value,
-                notes: document.getElementById('bk-notes').value,
-                equipment
-            };
-
-            const hasContent = draft.studio || draft.project || draft.fee || draft.notes || Object.keys(equipment).length > 0;
-            try {
-                if (hasContent) {
-                    localStorage.setItem(DRAFT_BOOKING_KEY, JSON.stringify(draft));
-                    document.getElementById('bk-draft-indicator').classList.remove('hidden');
-                } else {
-                    localStorage.removeItem(DRAFT_BOOKING_KEY);
-                    document.getElementById('bk-draft-indicator').classList.add('hidden');
-                }
-            } catch {}
-        }
-
-        function restoreBookingDraft(preDate = '') {
-            try {
-                const raw = localStorage.getItem(DRAFT_BOOKING_KEY);
-                if (!raw) {
-                    document.getElementById('bk-draft-indicator').classList.add('hidden');
-                    return;
-                }
-                const draft = JSON.parse(raw);
-                document.getElementById('bk-date').value = preDate || draft.date || todayStr;
-                document.getElementById('bk-status').value = draft.status || 'رزرو قطعی / پر';
-                document.getElementById('bk-studio').value = draft.studio || '';
-                document.getElementById('bk-project').value = draft.project || '';
-                document.getElementById('bk-fee').value = draft.fee || '';
-                document.getElementById('bk-paid').value = draft.paid || 0;
-                document.getElementById('bk-notes').value = draft.notes || '';
-
-                if (draft.equipment) {
-                    EQUIPMENT_ITEMS.forEach((item, idx) => {
-                        if (draft.equipment[item]) {
-                            document.getElementById(`eq-chk-${idx}`).checked = true;
-                            const qty = document.getElementById(`eq-qty-${idx}`);
-                            const note = document.getElementById(`eq-note-${idx}`);
-                            qty.disabled = false;
-                            note.disabled = false;
-                            qty.value = draft.equipment[item].qty || 1;
-                            note.value = draft.equipment[item].note || '';
-                        }
-                    });
-                }
-                document.getElementById('bk-draft-indicator').classList.remove('hidden');
-            } catch {
-                localStorage.removeItem(DRAFT_BOOKING_KEY);
-            }
-        }
-
-        function clearBookingDraft(resetUI = true) {
-            try { localStorage.removeItem(DRAFT_BOOKING_KEY); } catch {}
-            document.getElementById('bk-draft-indicator').classList.add('hidden');
-            if (resetUI) {
-                document.getElementById('booking-form').reset();
-                resetEquipmentChecklist();
-                document.getElementById('bk-date').value = todayStr;
-                document.getElementById('bk-status').value = 'رزرو قطعی / پر';
-                document.getElementById('bk-paid').value = 0;
-                showToast('پیش‌نویس آفیش پاک شد');
-            }
-        }
-
-        function saveCheckDraft() {
-            const draft = {
-                studio: document.getElementById('chk-studio').value,
-                project: document.getElementById('chk-project').value,
-                amount: document.getElementById('chk-amount').value,
-                number: document.getElementById('chk-number').value,
-                due: document.getElementById('chk-due').value,
-                status: document.getElementById('chk-status').value
-            };
-            const hasContent = draft.studio || draft.project || draft.amount || draft.number || draft.due;
-            try {
-                if (hasContent) {
-                    localStorage.setItem(DRAFT_CHECK_KEY, JSON.stringify(draft));
-                    document.getElementById('chk-draft-indicator').classList.remove('hidden');
-                } else {
-                    localStorage.removeItem(DRAFT_CHECK_KEY);
-                    document.getElementById('chk-draft-indicator').classList.add('hidden');
-                }
-            } catch {}
-        }
-
-        function restoreCheckDraft() {
-            try {
-                const raw = localStorage.getItem(DRAFT_CHECK_KEY);
-                if (!raw) return;
-                const draft = JSON.parse(raw);
-                document.getElementById('chk-studio').value = draft.studio || '';
-                document.getElementById('chk-project').value = draft.project || '';
-                document.getElementById('chk-amount').value = draft.amount || '';
-                document.getElementById('chk-number').value = draft.number || '';
-                document.getElementById('chk-due').value = draft.due || '';
-                document.getElementById('chk-status').value = draft.status || 'در جریان';
-                document.getElementById('chk-draft-indicator').classList.remove('hidden');
-            } catch {
-                localStorage.removeItem(DRAFT_CHECK_KEY);
-            }
-        }
-
-        function clearCheckDraft(resetUI = true) {
-            try { localStorage.removeItem(DRAFT_CHECK_KEY); } catch {}
-            document.getElementById('chk-draft-indicator').classList.add('hidden');
-            if (resetUI) {
-                document.getElementById('check-form').reset();
-                showToast('پیش‌نویس چک پاک شد');
-            }
-        }
-
-        // ==================== TAB 2: ACCOUNTING ====================
-        function renderAccountingTab() {
-            const totalFee = bookings.reduce((s, b) => s + Number(b.fee || 0), 0);
-            const totalPaid = bookings.reduce((s, b) => s + Number(b.paid || 0), 0);
-            const totalDebt = totalFee - totalPaid;
-            const unsettledCount = bookings.filter(b => (Number(b.fee || 0) - Number(b.paid || 0)) > 0).length;
-
-            document.getElementById('kpi-total-fee').textContent = formatMoney(totalFee);
-            document.getElementById('kpi-total-paid').textContent = formatMoney(totalPaid);
-            document.getElementById('kpi-total-debt').textContent = formatMoney(totalDebt);
-            document.getElementById('kpi-unsettled-count').textContent = toPersianDigits(unsettledCount);
-
-            // Studio Breakdown
-            const studios = {};
-            bookings.forEach(b => {
-                const key = (b.studio || 'نامشخص').trim();
-                if (!studios[key]) studios[key] = { name: key, count: 0, fee: 0, paid: 0 };
-                studios[key].count++;
-                studios[key].fee += Number(b.fee || 0);
-                studios[key].paid += Number(b.paid || 0);
-            });
-
-            const studioRows = Object.values(studios);
-            document.getElementById('studio-breakdown-tbody').innerHTML = studioRows.length === 0
-                ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">هنوز اطلاعاتی ثبت نشده است.</td></tr>`
-                : studioRows.map(s => {
-                    const debt = s.fee - s.paid;
-                    return `
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${s.name}</td>
-                            <td class="px-4 py-3 text-center whitespace-nowrap">${toPersianDigits(s.count)}</td>
-                            <td class="px-4 py-3 whitespace-nowrap">${formatMoney(s.fee)}</td>
-                            <td class="px-4 py-3 text-emerald-600 font-semibold whitespace-nowrap">${formatMoney(s.paid)}</td>
-                            <td class="px-4 py-3 font-extrabold whitespace-nowrap ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? formatMoney(debt) : 'تسویه شده'}</td>
-                        </tr>
-                    `;
-                }).join('');
-
-            // Bookings Table
-            const search = document.getElementById('acc-search').value.trim().toLowerCase();
-            const filter = document.getElementById('acc-filter').value;
-
-            const filtered = bookings
-                .filter(b => {
-                    const debt = Number(b.fee || 0) - Number(b.paid || 0);
-                    const matchSearch = (b.studio || '').toLowerCase().includes(search) || (b.project || '').toLowerCase().includes(search);
-                    const matchFilter = filter === 'all' || (filter === 'debt' && debt > 0) || (filter === 'settled' && debt <= 0);
-                    return matchSearch && matchFilter;
-                })
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            document.getElementById('accounting-bookings-tbody').innerHTML = filtered.length === 0
-                ? `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">موردی یافت نشد.</td></tr>`
-                : filtered.map(b => {
-                    const debt = Number(b.fee || 0) - Number(b.paid || 0);
-                    return `
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 whitespace-nowrap text-xs font-mono">${toPersianDigits(b.date)}</td>
-                            <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900">${b.studio}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-slate-600">${b.project}</td>
-                            <td class="px-4 py-3 whitespace-nowrap">${formatMoney(b.fee)}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-emerald-600 font-semibold">${formatMoney(b.paid)}</td>
-                            <td class="px-4 py-3 whitespace-nowrap font-extrabold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? formatMoney(debt) : '۰'}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-center">
-                                ${debt > 0
-                                    ? `<button onclick="openPaymentModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">ثبت پرداخت</button>`
-                                    : `<span class="text-xs font-bold text-emerald-600">✓ تسویه</span>`
-                                }
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-        }
-
-        function openPaymentModal(id) {
-            const b = bookings.find(x => x.id === id);
-            if (!b) return;
-            const debt = Number(b.fee || 0) - Number(b.paid || 0);
-            document.getElementById('pay-bk-id').value = id;
-            document.getElementById('pay-modal-desc').textContent = `${b.studio} — ${b.project} (مانده: ${formatMoney(debt)} تومان)`;
-            document.getElementById('pay-amount-input').value = debt;
-            document.getElementById('payment-modal').classList.remove('hidden');
-        }
-
-        function closePaymentModal() {
-            document.getElementById('payment-modal').classList.add('hidden');
-        }
-
-        function submitQuickPayment(e) {
-            e.preventDefault();
-            const id = document.getElementById('pay-bk-id').value;
-            const amt = Number(document.getElementById('pay-amount-input').value) || 0;
-            const b = bookings.find(x => x.id === id);
-            if (b && amt > 0) {
-                b.paid = Number(b.paid || 0) + amt;
-                saveData();
-                renderAll();
-                showToast('پرداخت ثبت شد');
-            }
-            closePaymentModal();
-        }
-
-        // ==================== TAB 3: CHECKS ====================
-        function addCheck(e) {
-            e.preventDefault();
-            checks.unshift({
-                id: 'chk_' + Date.now(),
-                studio: document.getElementById('chk-studio').value.trim(),
-                project: document.getElementById('chk-project').value.trim(),
-                amount: Number(document.getElementById('chk-amount').value) || 0,
-                number: document.getElementById('chk-number').value.trim(),
-                dueDate: document.getElementById('chk-due').value.trim(),
-                status: document.getElementById('chk-status').value
-            });
-            saveData();
-            e.target.reset();
-            clearCheckDraft(false);
-            renderChecksTab();
-            updateStudioSuggestions();
-            showToast('چک جدید ثبت شد');
-        }
-
-        function updateCheckStatus(id, status) {
-            const c = checks.find(x => x.id === id);
-            if (c) {
-                c.status = status;
-                saveData();
-                renderChecksTab();
-                showToast(`وضعیت چک: ${status}`);
-            }
-        }
-
-        function deleteCheck(id) {
-            checks = checks.filter(c => c.id !== id);
-            saveData();
-            renderChecksTab();
-            showToast('چک حذف شد');
-        }
-
-        function renderChecksTab() {
-            const pending = checks.filter(c => c.status === 'در جریان').reduce((s, c) => s + Number(c.amount || 0), 0);
-            const cleared = checks.filter(c => c.status === 'وصول شده').reduce((s, c) => s + Number(c.amount || 0), 0);
-            const bounced = checks.filter(c => c.status === 'برگشتی').reduce((s, c) => s + Number(c.amount || 0), 0);
-
-            document.getElementById('kpi-checks-pending').textContent = formatMoney(pending);
-            document.getElementById('kpi-checks-cleared').textContent = formatMoney(cleared);
-            document.getElementById('kpi-checks-bounced').textContent = formatMoney(bounced);
-            document.getElementById('checks-count-badge').textContent = `${toPersianDigits(checks.length)} چک`;
-
-            const tbody = document.getElementById('checks-tbody');
-            if (checks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">هیچ چکی ثبت نشده است.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = checks.map(c => {
-                const badgeClass =
-                    c.status === 'وصول شده' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                    c.status === 'برگشتی' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                    'bg-amber-50 text-amber-800 border-amber-200';
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${c.studio}</td>
-                        <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${c.project || '-'}</td>
-                        <td class="px-4 py-3 font-bold whitespace-nowrap">${formatMoney(c.amount)}</td>
-                        <td class="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap" dir="ltr">${c.number || '-'}</td>
-                        <td class="px-4 py-3 font-mono text-xs whitespace-nowrap">${toPersianDigits(c.dueDate)}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">
-                            <select onchange="updateCheckStatus('${c.id}', this.value)" class="px-2.5 py-1 rounded-xl border text-xs font-bold outline-none cursor-pointer ${badgeClass}">
-                                <option value="در جریان" ${c.status === 'در جریان' ? 'selected' : ''}>در جریان</option>
-                                <option value="وصول شده" ${c.status === 'وصول شده' ? 'selected' : ''}>وصول شده</option>
-                                <option value="برگشتی" ${c.status === 'برگشتی' ? 'selected' : ''}>برگشتی</option>
-                            </select>
-                        </td>
-                        <td class="px-4 py-3 text-center whitespace-nowrap">
-                            <button onclick="deleteCheck('${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="حذف چک">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        // ==================== BACKUP & RESTORE ====================
-        function exportBackup() {
-            const payload = { version: 1, exportedAt: new Date().toISOString(), bookings, checks };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `afish-backup-${todayStr.replace(/\//g, '-')}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('فایل پشتیبان دانلود شد');
-        }
-
-        function importBackup(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (Array.isArray(data.bookings) && Array.isArray(data.checks)) {
-                        bookings = data.bookings;
-                        checks = data.checks;
-                        saveData();
-                        renderAll();
-                        showToast('اطلاعات بازیابی شد');
-                    } else {
-                        showToast('فرمت فایل نامعتبر است');
-                    }
-                } catch {
-                    showToast('خطا در خواندن فایل');
-                }
-            };
-            reader.readAsText(file);
-            e.target.value = '';
-        }
-
-        function renderAll() {
-            updateStudioSuggestions();
-            renderCalendarTab();
-            renderAccountingTab();
-            renderChecksTab();
-        }
-    </script>
+    // ---------- Init ----------
+    updateClientsDatalist();
+    restoreCheckDraft();
+    renderCalendar();
+  </script>
 </body>
 </html>
