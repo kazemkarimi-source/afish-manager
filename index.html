@@ -91,7 +91,7 @@
     /* Tabs */
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
       overflow-x: auto;
       padding-bottom: 4px;
@@ -101,11 +101,12 @@
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 12px;
       border-radius: 12px;
       white-space: nowrap;
       flex: 1;
       text-align: center;
+      font-size: 0.84rem;
     }
 
     .tab-btn.active {
@@ -240,6 +241,26 @@
     .badge-tentative { background: var(--warning-bg); color: var(--warning); }
     .badge-done { background: var(--success-bg); color: var(--success); }
 
+    /* Backup Cards */
+    .backup-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .backup-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .backup-box h4 { font-size: 0.95rem; color: var(--text); }
+    .backup-box p { font-size: 0.8rem; color: var(--muted); }
+
     /* Forms & Modals */
     .modal-overlay {
       position: fixed;
@@ -369,11 +390,75 @@
     .hidden-input { display: none; }
     .money-input { direction: ltr; text-align: left; font-weight: 700; }
 
-    @media (max-width: 520px) {
-      body { padding: 8px; }
-      .cal-day { min-height: 52px; padding: 4px; }
-      .day-num { font-size: 0.82rem; }
-      header h1 { font-size: 1.05rem; }
+    @media (max-width: 600px) {
+      html, body {
+        overflow-x: hidden;
+        padding: 8px;
+      }
+      header {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      header h1 { font-size: 1.08rem; }
+      header p { font-size: 0.78rem; }
+      .header-actions { width: 100%; }
+      .header-actions button {
+        width: 100%;
+        padding: 10px 8px;
+        font-size: 0.88rem;
+      }
+      .tabs {
+        gap: 4px;
+      }
+      .tab-btn {
+        padding: 8px 4px;
+        font-size: 0.72rem;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .card { padding: 10px; }
+      .cal-header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .cal-header > div:first-child { justify-content: center; }
+      .cal-grid { gap: 3px; }
+      .cal-weekday {
+        font-size: 0.62rem;
+        padding: 4px 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cal-day {
+        min-height: 48px;
+        padding: 3px 2px;
+        border-radius: 7px;
+      }
+      .day-num { font-size: 0.78rem; }
+      .day-badge {
+        font-size: 0.56rem;
+        padding: 1px 2px;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat-box { padding: 10px; }
+      .stat-value { font-size: 0.95rem; }
+      input, select, textarea { font-size: 16px; }
+      .form-grid, .gear-list, .backup-actions { grid-template-columns: 1fr; }
+      .modal {
+        padding: 12px;
+        max-height: 94vh;
+      }
+      th, td {
+        padding: 7px 5px;
+        font-size: 0.76rem;
+      }
     }
   </style>
 </head>
@@ -382,14 +467,10 @@
     <header>
       <div>
         <h1>مدیریت آفیش و حسابداری تصویربرداری</h1>
-        <p>تقویم شمسی، چک‌لیست تجهیزات، حسابداری، ثبت پرداختی‌ها و چک</p>
+        <p>تقویم شمسی، چک‌لیست تجهیزات، حسابداری، واریزی‌ها و چک</p>
       </div>
       <div class="header-actions">
         <button class="btn-primary" onclick="openBookingModal()">+ ثبت آفیش جدید</button>
-        <button class="btn-outline" onclick="exportBackup()">بکاپ JSON</button>
-        <button class="btn-telegram" onclick="sendBackupToTelegram()">بکاپ به تلگرام</button>
-        <button class="btn-outline" onclick="document.getElementById('importFile').click()">بازیابی</button>
-        <input type="file" id="importFile" class="hidden-input" accept=".json" onchange="importBackup(event)" />
       </div>
     </header>
 
@@ -397,8 +478,9 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('calendar', this)">تقویم آفیش‌ها</button>
-      <button class="tab-btn" onclick="switchTab('accounting', this)">وضعیت طلب‌ها و دریافتی‌ها</button>
+      <button class="tab-btn" onclick="switchTab('accounting', this)">طلب‌ها و واریزی‌ها</button>
       <button class="tab-btn" onclick="switchTab('checks', this)">مدیریت چک‌ها</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">بکاپ و بازیابی</button>
     </div>
 
     <!-- Tab 1: Calendar -->
@@ -443,9 +525,59 @@
       </div>
     </section>
 
-    <!-- Tab 2: Accounting -->
+    <!-- Tab 2: Accounting & Payments -->
     <section id="tab-accounting" class="tab-content">
       <div class="stats-grid" id="accountingStats"></div>
+
+      <!-- Independent Payment Form -->
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:6px;">ثبت واریزی مستقل (مبلغ دلخواه / کمتر یا بیشتر از آفیش)</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">اگر کارفرما یا استودیو مبلغی جداگانه (مثلاً علی‌الحساب یا بیشتر/کمتر از یک آفیش) واریز کرد، اینجا ثبت کنید تا در حساب کل و مانده طلب همان استودیو لحاظ شود.</p>
+        <form id="generalPaymentForm" onsubmit="saveGeneralPayment(event)">
+          <input type="hidden" id="genPayEditId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>نام استودیو / کارفرما</label>
+              <input type="text" id="genPayClient" list="clientsDatalist" required placeholder="انتخاب یا تایپ کنید..." />
+            </div>
+            <div class="form-group">
+              <label>مبلغ واریزی (تومان)</label>
+              <input type="text" id="genPayAmount" class="money-input" inputmode="numeric" required oninput="handleMoneyInput(this)" placeholder="مثلاً 3,500,000" />
+            </div>
+            <div class="form-group">
+              <label>تاریخ واریز (شمسی)</label>
+              <input type="text" id="genPayDate" required placeholder="1405/10/03" />
+            </div>
+            <div class="form-group">
+              <label>توضیحات (بابت / روش پرداخت)</label>
+              <input type="text" id="genPayNote" placeholder="مثلاً کارت به کارت / علی‌الحساب..." />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-outline" id="genPayCancelBtn" style="display:none;" onclick="resetGeneralPaymentForm()">انصراف از ویرایش</button>
+            <button type="submit" class="btn-success" id="genPaySubmitBtn">+ ثبت واریزی</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Independent Payments List -->
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:10px;">لیست واریزی‌های ثبت‌شده</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>تاریخ واریز</th>
+                <th>استودیو / کارفرما</th>
+                <th>مبلغ (تومان)</th>
+                <th>توضیحات</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="generalPaymentsBody"></tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="card">
         <h3 style="font-size:1rem; margin-bottom:10px;">خلاصه حساب بر اساس استودیو / کارفرما</h3>
@@ -455,8 +587,8 @@
               <tr>
                 <th>استودیو / کارفرما</th>
                 <th>تعداد آفیش</th>
-                <th>جمع کل</th>
-                <th>دریافتی کل</th>
+                <th>جمع کل آفیش</th>
+                <th>کل دریافتی‌ها</th>
                 <th>مانده طلب</th>
               </tr>
             </thead>
@@ -483,7 +615,7 @@
                 <th>استودیو / پروژه</th>
                 <th>مبلغ کل</th>
                 <th>دریافت‌شده</th>
-                <th>مانده طلب</th>
+                <th>مانده</th>
                 <th>عملیات</th>
               </tr>
             </thead>
@@ -557,6 +689,38 @@
       </div>
     </section>
 
+    <!-- Tab 4: Backup & Restore -->
+    <section id="tab-backup" class="tab-content">
+      <div class="card">
+        <h3 style="font-size:1.05rem; margin-bottom:6px;">پشتیبان‌گیری و بازیابی اطلاعات</h3>
+        <p style="font-size:0.85rem; color:var(--muted);">تمام اطلاعات شما فقط روی حافظه مرورگر این دستگاه ذخیره می‌شود. برای جلوگیری از حذف ناخواسته یا انتقال به دستگاه دیگر، هر چند وقت یک‌بار فایل بکاپ بگیرید.</p>
+        <div class="backup-actions">
+          <div class="backup-box">
+            <div>
+              <h4>دانلود فایل بکاپ (JSON)</h4>
+              <p>ذخیره کامل تمام آفیش‌ها، واریزی‌ها و چک‌ها در یک فایل روی گوشی یا کامپیوتر.</p>
+            </div>
+            <button class="btn-outline" onclick="exportBackup()">دانلود بکاپ JSON</button>
+          </div>
+          <div class="backup-box">
+            <div>
+              <h4>ارسال بکاپ به تلگرام</h4>
+              <p>ارسال مستقیم فایل بکاپ یا خلاصه حساب به تلگرام از طریق منوی اشتراک‌گذاری.</p>
+            </div>
+            <button class="btn-telegram" onclick="sendBackupToTelegram()">بکاپ به تلگرام</button>
+          </div>
+          <div class="backup-box">
+            <div>
+              <h4>بازیابی از فایل بکاپ</h4>
+              <p>انتخاب فایل JSON ذخیره‌شده قبلی برای بازگردانی تمام اطلاعات.</p>
+            </div>
+            <button class="btn-primary" onclick="document.getElementById('importFile').click()">انتخاب فایل و بازیابی</button>
+            <input type="file" id="importFile" class="hidden-input" accept=".json" onchange="importBackup(event)" />
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer>designer : North_Drone</footer>
   </div>
 
@@ -618,22 +782,23 @@
     </div>
   </div>
 
-  <!-- Payment Modal -->
+  <!-- Per-Booking Payment Modal -->
   <div class="modal-overlay" id="paymentModal">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal" style="max-width:460px;">
       <div class="modal-header">
-        <h3>ثبت دریافتی جدید</h3>
+        <h3 id="payModalTitle">ثبت واریزی برای این آفیش</h3>
         <button class="btn-outline btn-sm" onclick="closePaymentModal()">بستن</button>
       </div>
       <div id="paymentInfo" style="font-size:0.85rem; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:10px;"></div>
       <form onsubmit="savePayment(event)">
         <input type="hidden" id="payBookingId" />
+        <input type="hidden" id="payEditIdx" value="-1" />
         <div class="form-group" style="margin-bottom:10px;">
-          <label>مبلغ دریافتی (تومان)</label>
+          <label>مبلغ واریزی (تومان - می‌تواند کمتر یا بیشتر باشد)</label>
           <input type="text" id="payAmount" class="money-input" inputmode="numeric" required oninput="handleMoneyInput(this)" placeholder="مثلاً 2,000,000" />
         </div>
         <div class="form-group" style="margin-bottom:10px;">
-          <label>تاریخ دریافت (شمسی)</label>
+          <label>تاریخ واریز (شمسی)</label>
           <input type="text" id="payDate" required placeholder="1405/09/30" />
         </div>
         <div class="form-group" style="margin-bottom:10px;">
@@ -641,18 +806,18 @@
           <input type="text" id="payNote" placeholder="تسویه بخشی از حساب..." />
         </div>
         <div class="modal-footer">
-          <button type="submit" class="btn-success">ثبت پرداخت</button>
+          <button type="button" class="btn-outline" id="payCancelEditBtn" style="display:none;" onclick="cancelBookingPaymentEdit()">انصراف</button>
+          <button type="submit" class="btn-success" id="paySubmitBtn">ثبت واریزی</button>
         </div>
       </form>
       <div style="margin-top:14px;">
-        <h4 style="font-size:0.85rem; margin-bottom:6px;">سوابق پرداختی این آفیش</h4>
+        <h4 style="font-size:0.85rem; margin-bottom:6px;">سوابق واریزی این آفیش</h4>
         <div id="paymentHistoryList" style="font-size:0.8rem;"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // ---------- Jalali Date Conversion ----------
     const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     const WEEKDAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
     const GEAR_ITEMS = ['هلی‌شات', 'FPV', 'دوربین', 'لنز', 'کارت حافظه', 'گیمبال', 'میکروفون', 'نور', 'سایر'];
@@ -706,7 +871,6 @@
       return gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
     }
 
-    // ---------- Number Formatting ----------
     function parseMoney(val) {
       if (!val) return 0;
       const clean = String(val).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d]/g, '');
@@ -722,17 +886,17 @@
       el.value = el.value.trim() === '' ? '' : formatMoney(raw);
     }
 
-    // ---------- Storage ----------
     const STORAGE_KEY = 'afish_manager_v2_data';
     const BOOKING_DRAFT_KEY = 'afish_manager_booking_draft';
     const CHECK_DRAFT_KEY = 'afish_manager_check_draft';
 
-    let data = { bookings: [], checks: [] };
+    let data = { bookings: [], checks: [], generalPayments: [] };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) data = JSON.parse(saved);
       if (!Array.isArray(data.bookings)) data.bookings = [];
       if (!Array.isArray(data.checks)) data.checks = [];
+      if (!Array.isArray(data.generalPayments)) data.generalPayments = [];
     } catch (e) { console.error(e); }
 
     function saveData() {
@@ -746,6 +910,7 @@
       const set = new Set();
       data.bookings.forEach(b => { if (b.client && b.client.trim()) set.add(b.client.trim()); });
       data.checks.forEach(c => { if (c.client && c.client.trim()) set.add(c.client.trim()); });
+      data.generalPayments.forEach(p => { if (p.client && p.client.trim()) set.add(p.client.trim()); });
       const dl = document.getElementById('clientsDatalist');
       dl.innerHTML = Array.from(set).map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
     }
@@ -754,12 +919,10 @@
       return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    // ---------- State ----------
     const todayJ = getTodayJalali();
     let curYear = todayJ[0];
     let curMonth = todayJ[1];
 
-    // ---------- Tabs ----------
     function switchTab(tab, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -770,7 +933,6 @@
       if (tab === 'checks') renderChecks();
     }
 
-    // ---------- Calendar ----------
     function changeMonth(delta) {
       curMonth += delta;
       if (curMonth > 12) { curMonth = 1; curYear++; }
@@ -828,15 +990,14 @@
           <td>${escapeHtml(b.client)}${b.project ? ` <small style="color:#64748b;">(${escapeHtml(b.project)})</small>` : ''}</td>
           <td><span class="badge badge-${b.status}">${label}</span></td>
           <td>${formatMoney(b.fee)}</td>
-          <td>
+          <td style="white-space:nowrap;">
             <button class="btn-outline btn-sm" onclick="editBooking('${b.id}')">ویرایش</button>
-            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">ثبت پرداخت</button>
+            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">ثبت واریزی</button>
           </td>
         </tr>`;
       }).join('');
     }
 
-    // ---------- Gear Checklist ----------
     function renderGearForm(selectedGear = {}) {
       const container = document.getElementById('gearContainer');
       container.innerHTML = GEAR_ITEMS.map((item, i) => {
@@ -874,7 +1035,6 @@
       return gear;
     }
 
-    // ---------- Booking Modal & Auto-Save Draft ----------
     function openBookingModal(dateStr = '') {
       document.getElementById('bookingId').value = '';
       document.getElementById('bookingModalTitle').textContent = 'ثبت آفیش جدید';
@@ -994,7 +1154,58 @@
       renderAccounting();
     }
 
-    // ---------- Payments (Partial & Follow-up) ----------
+    // ---------- General / Independent Payments ----------
+    function resetGeneralPaymentForm() {
+      document.getElementById('genPayEditId').value = '';
+      document.getElementById('generalPaymentForm').reset();
+      document.getElementById('genPayDate').value = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
+      document.getElementById('genPaySubmitBtn').textContent = '+ ثبت واریزی';
+      document.getElementById('genPayCancelBtn').style.display = 'none';
+    }
+
+    function saveGeneralPayment(e) {
+      e.preventDefault();
+      const editId = document.getElementById('genPayEditId').value;
+      const obj = {
+        id: editId || 'gp_' + Date.now(),
+        client: document.getElementById('genPayClient').value.trim(),
+        amount: parseMoney(document.getElementById('genPayAmount').value),
+        date: document.getElementById('genPayDate').value.trim(),
+        note: document.getElementById('genPayNote').value.trim()
+      };
+      if (obj.amount <= 0) return;
+      if (editId) {
+        const idx = data.generalPayments.findIndex(x => x.id === editId);
+        if (idx > -1) data.generalPayments[idx] = obj;
+      } else {
+        data.generalPayments.push(obj);
+      }
+      saveData();
+      resetGeneralPaymentForm();
+      renderAccounting();
+    }
+
+    function editGeneralPayment(id) {
+      const p = data.generalPayments.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('genPayEditId').value = p.id;
+      document.getElementById('genPayClient').value = p.client;
+      document.getElementById('genPayAmount').value = formatMoney(p.amount);
+      document.getElementById('genPayDate').value = p.date;
+      document.getElementById('genPayNote').value = p.note || '';
+      document.getElementById('genPaySubmitBtn').textContent = 'ذخیره ویرایش';
+      document.getElementById('genPayCancelBtn').style.display = 'inline-flex';
+      document.getElementById('generalPaymentForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteGeneralPayment(id) {
+      if (!confirm('این واریزی حذف شود؟')) return;
+      data.generalPayments = data.generalPayments.filter(x => x.id !== id);
+      saveData();
+      renderAccounting();
+    }
+
+    // ---------- Per-Booking Payments (with Edit & Delete) ----------
     function getBookingTotalPaid(b) {
       const extra = (b.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       return (Number(b.initialPaid) || 0) + extra;
@@ -1004,15 +1215,34 @@
       const b = data.bookings.find(x => x.id === id);
       if (!b) return;
       const paid = getBookingTotalPaid(b);
-      const remain = Math.max(0, b.fee - paid);
+      const remain = b.fee - paid;
       document.getElementById('payBookingId').value = id;
-      document.getElementById('payAmount').value = remain > 0 ? formatMoney(remain) : '';
-      document.getElementById('payDate').value = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
-      document.getElementById('payNote').value = '';
+      cancelBookingPaymentEdit(remain > 0 ? remain : '');
       document.getElementById('paymentInfo').innerHTML =
-        `<strong>${escapeHtml(b.client)}</strong> (${b.date})<br/>کل مبلغ: ${formatMoney(b.fee)} | دریافتی تا الان: ${formatMoney(paid)} | <strong>مانده: ${formatMoney(remain)} تومان</strong>`;
+        `<strong>${escapeHtml(b.client)}</strong> (${b.date})<br/>کل مبلغ آفیش: ${formatMoney(b.fee)} | دریافتی تا الان: ${formatMoney(paid)} | <strong>${remain >= 0 ? 'مانده طلب: ' + formatMoney(remain) : 'اضافه‌پرداخت: ' + formatMoney(Math.abs(remain))} تومان</strong>`;
       renderPaymentHistory(b);
       document.getElementById('paymentModal').classList.add('open');
+    }
+
+    function cancelBookingPaymentEdit(defaultAmount = '') {
+      document.getElementById('payEditIdx').value = '-1';
+      document.getElementById('payAmount').value = defaultAmount ? formatMoney(defaultAmount) : '';
+      document.getElementById('payDate').value = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
+      document.getElementById('payNote').value = '';
+      document.getElementById('paySubmitBtn').textContent = 'ثبت واریزی';
+      document.getElementById('payCancelEditBtn').style.display = 'none';
+    }
+
+    function editBookingPayment(bookingId, idx) {
+      const b = data.bookings.find(x => x.id === bookingId);
+      if (!b || !b.payments[idx]) return;
+      const p = b.payments[idx];
+      document.getElementById('payEditIdx').value = String(idx);
+      document.getElementById('payAmount').value = formatMoney(p.amount);
+      document.getElementById('payDate').value = p.date;
+      document.getElementById('payNote').value = p.note || '';
+      document.getElementById('paySubmitBtn').textContent = 'ذخیره ویرایش';
+      document.getElementById('payCancelEditBtn').style.display = 'inline-flex';
     }
 
     function closePaymentModal() {
@@ -1025,28 +1255,37 @@
       (b.payments || []).forEach((p, idx) => list.push({ ...p, idx }));
       const el = document.getElementById('paymentHistoryList');
       if (!list.length) {
-        el.innerHTML = '<div style="color:#64748b;">هنوز پرداختی ثبت نشده است.</div>';
+        el.innerHTML = '<div style="color:#64748b;">هنوز واریزی ثبت نشده است.</div>';
         return;
       }
-      el.innerHTML = list.map(p => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #e2e8f0;">
-        <div><strong>${formatMoney(p.amount)} تومان</strong> <small style="color:#64748b;">(${p.date} - ${escapeHtml(p.note || '')})</small></div>
-        ${p.initial ? '' : `<button type="button" class="btn-outline btn-sm" onclick="deletePayment('${b.id}', ${p.idx})">حذف</button>`}
+      el.innerHTML = list.map(p => `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid #e2e8f0;">
+        <div><strong>${formatMoney(p.amount)} تومان</strong><br/><small style="color:#64748b;">${p.date}${p.note ? ' - ' + escapeHtml(p.note) : ''}</small></div>
+        ${p.initial ? '<small style="color:#64748b;">(در ویرایش آفیش)</small>' : `<div style="display:flex; gap:4px;">
+          <button type="button" class="btn-outline btn-sm" onclick="editBookingPayment('${b.id}', ${p.idx})">ویرایش</button>
+          <button type="button" class="btn-danger btn-sm" onclick="deletePayment('${b.id}', ${p.idx})">حذف</button>
+        </div>`}
       </div>`).join('');
     }
 
     function savePayment(e) {
       e.preventDefault();
       const id = document.getElementById('payBookingId').value;
+      const editIdx = Number(document.getElementById('payEditIdx').value);
       const b = data.bookings.find(x => x.id === id);
       if (!b) return;
       const amount = parseMoney(document.getElementById('payAmount').value);
       if (amount <= 0) return;
       if (!Array.isArray(b.payments)) b.payments = [];
-      b.payments.push({
+      const rec = {
         amount,
         date: document.getElementById('payDate').value.trim(),
         note: document.getElementById('payNote').value.trim()
-      });
+      };
+      if (editIdx >= 0 && b.payments[editIdx]) {
+        b.payments[editIdx] = rec;
+      } else {
+        b.payments.push(rec);
+      }
       saveData();
       openPaymentModal(id);
       renderAccounting();
@@ -1055,7 +1294,7 @@
 
     function deletePayment(bookingId, idx) {
       const b = data.bookings.find(x => x.id === bookingId);
-      if (!b || !confirm('این پرداختی حذف شود؟')) return;
+      if (!b || !confirm('این واریزی حذف شود؟')) return;
       b.payments.splice(idx, 1);
       saveData();
       openPaymentModal(bookingId);
@@ -1064,15 +1303,13 @@
 
     // ---------- Accounting ----------
     function renderAccounting() {
-      let totalFee = 0, totalPaid = 0, totalRemain = 0;
+      let totalFee = 0, totalPaid = 0;
       const studios = {};
 
       data.bookings.forEach(b => {
         const paid = getBookingTotalPaid(b);
-        const remain = b.fee - paid;
         totalFee += b.fee;
         totalPaid += paid;
-        if (remain > 0) totalRemain += remain;
 
         const key = b.client.trim() || 'نامشخص';
         if (!studios[key]) studios[key] = { count: 0, fee: 0, paid: 0 };
@@ -1081,14 +1318,38 @@
         studios[key].paid += paid;
       });
 
+      data.generalPayments.forEach(p => {
+        const amt = Number(p.amount) || 0;
+        totalPaid += amt;
+        const key = p.client.trim() || 'نامشخص';
+        if (!studios[key]) studios[key] = { count: 0, fee: 0, paid: 0 };
+        studios[key].paid += amt;
+      });
+
+      const totalRemain = totalFee - totalPaid;
       const pendingChecks = data.checks.filter(c => c.status === 'pending').reduce((s, c) => s + (Number(c.amount) || 0), 0);
 
       document.getElementById('accountingStats').innerHTML = `
         <div class="stat-box"><div class="stat-label">جمع کل آفیش‌ها</div><div class="stat-value">${formatMoney(totalFee)} ت</div></div>
         <div class="stat-box success"><div class="stat-label">کل دریافتی‌ها</div><div class="stat-value">${formatMoney(totalPaid)} ت</div></div>
-        <div class="stat-box danger"><div class="stat-label">مانده طلب کل</div><div class="stat-value">${formatMoney(totalRemain)} ت</div></div>
+        <div class="stat-box ${totalRemain >= 0 ? 'danger' : 'success'}"><div class="stat-label">${totalRemain >= 0 ? 'مانده طلب کل' : 'بستانکاری / اضافه‌پرداخت'}</div><div class="stat-value">${formatMoney(Math.abs(totalRemain))} ت</div></div>
         <div class="stat-box warning"><div class="stat-label">چک‌های در جریان</div><div class="stat-value">${formatMoney(pendingChecks)} ت</div></div>
       `;
+
+      // Render independent payments list
+      const gpBody = document.getElementById('generalPaymentsBody');
+      gpBody.innerHTML = data.generalPayments.length
+        ? [...data.generalPayments].sort((a,b) => b.date.localeCompare(a.date)).map(p => `<tr>
+            <td>${escapeHtml(p.date)}</td>
+            <td><strong>${escapeHtml(p.client)}</strong></td>
+            <td style="color:#059669; font-weight:700;">${formatMoney(p.amount)}</td>
+            <td>${escapeHtml(p.note || '-')}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn-outline btn-sm" onclick="editGeneralPayment('${p.id}')">ویرایش</button>
+              <button class="btn-danger btn-sm" onclick="deleteGeneralPayment('${p.id}')">حذف</button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" style="text-align:center; color:#64748b;">واریزی مستقلی ثبت نشده است.</td></tr>`;
 
       const sBody = document.getElementById('studioSummaryBody');
       const sKeys = Object.keys(studios);
@@ -1100,7 +1361,7 @@
           <td>${s.count}</td>
           <td>${formatMoney(s.fee)}</td>
           <td>${formatMoney(s.paid)}</td>
-          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${formatMoney(rem)}</td>
+          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${rem > 0 ? formatMoney(rem) : rem < 0 ? '+' + formatMoney(Math.abs(rem)) : '0'}</td>
         </tr>`;
       }).join('') : `<tr><td colspan="5" style="text-align:center; color:#64748b;">اطلاعاتی ثبت نشده است.</td></tr>`;
 
@@ -1124,16 +1385,15 @@
           <td>${escapeHtml(b.client)}${b.project ? ` <small style="color:#64748b;">(${escapeHtml(b.project)})</small>` : ''}</td>
           <td>${formatMoney(b.fee)}</td>
           <td>${formatMoney(paid)}</td>
-          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${formatMoney(rem)}</td>
+          <td style="color:${rem > 0 ? '#dc2626' : '#059669'}; font-weight:700;">${rem > 0 ? formatMoney(rem) : rem < 0 ? '+' + formatMoney(Math.abs(rem)) : '0'}</td>
           <td style="white-space:nowrap;">
-            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">+ ثبت دریافتی</button>
+            <button class="btn-success btn-sm" onclick="openPaymentModal('${b.id}')">+ واریزی</button>
             <button class="btn-outline btn-sm" onclick="editBooking('${b.id}')">ویرایش</button>
           </td>
         </tr>`;
       }).join('') : `<tr><td colspan="6" style="text-align:center; color:#64748b;">موردی یافت نشد.</td></tr>`;
     }
 
-    // ---------- Checks & Auto-Save Draft ----------
     function saveCheckDraft() {
       const draft = {
         client: document.getElementById('checkClient').value,
@@ -1218,7 +1478,6 @@
       </tr>`).join('');
     }
 
-    // ---------- Backup & Telegram ----------
     function getBackupFilename() {
       return `afish-backup-${todayJ[0]}-${pad(todayJ[1])}-${pad(todayJ[2])}.json`;
     }
@@ -1254,8 +1513,9 @@
 
       exportBackup();
       const totalFee = data.bookings.reduce((s, b) => s + (b.fee || 0), 0);
-      const totalPaid = data.bookings.reduce((s, b) => s + getBookingTotalPaid(b), 0);
-      const summary = `بکاپ مدیریت آفیش (${formatJDate(todayJ[0], todayJ[1], todayJ[2])})\nتعداد آفیش: ${data.bookings.length}\nجمع کل: ${formatMoney(totalFee)} تومان\nدریافتی: ${formatMoney(totalPaid)} تومان\nمانده طلب: ${formatMoney(Math.max(0, totalFee - totalPaid))} تومان\n(فایل ${filename} روی دستگاه ذخیره شد)`;
+      const totalPaid = data.bookings.reduce((s, b) => s + getBookingTotalPaid(b), 0)
+        + data.generalPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const summary = `بکاپ مدیریت آفیش (${formatJDate(todayJ[0], todayJ[1], todayJ[2])})\nتعداد آفیش: ${data.bookings.length}\nجمع کل: ${formatMoney(totalFee)} تومان\nدریافتی: ${formatMoney(totalPaid)} تومان\nمانده طلب: ${formatMoney(totalFee - totalPaid)} تومان\n(فایل ${filename} روی دستگاه ذخیره شد)`;
       window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(summary)}`, '_blank');
     }
 
@@ -1267,7 +1527,11 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.bookings)) {
-            data = { bookings: parsed.bookings, checks: Array.isArray(parsed.checks) ? parsed.checks : [] };
+            data = {
+              bookings: parsed.bookings,
+              checks: Array.isArray(parsed.checks) ? parsed.checks : [],
+              generalPayments: Array.isArray(parsed.generalPayments) ? parsed.generalPayments : []
+            };
             saveData();
             renderCalendar();
             renderAccounting();
@@ -1287,6 +1551,7 @@
     // ---------- Init ----------
     updateClientsDatalist();
     restoreCheckDraft();
+    resetGeneralPaymentForm();
     renderCalendar();
   </script>
   <script>
