@@ -188,7 +188,25 @@
     .cal-day.status-tentative { background: var(--warning-bg); border-color: #fcd34d; }
     .cal-day.status-done { background: var(--success-bg); border-color: #6ee7b7; }
 
+    .day-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; }
     .day-num { font-size: 0.92rem; font-weight: 800; }
+    .day-paid-tick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #059669;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .day-paid-tick.partial {
+      background: #d97706;
+    }
     .day-badge {
       font-size: 0.65rem;
       font-weight: 700;
@@ -439,6 +457,7 @@
         border-radius: 7px;
       }
       .day-num { font-size: 0.78rem; }
+      .day-paid-tick { width: 13px; height: 13px; font-size: 0.55rem; }
       .day-badge {
         font-size: 0.56rem;
         padding: 1px 2px;
@@ -500,6 +519,8 @@
           <span class="legend-item"><span class="dot dot-booked"></span> رزرو قطعی / پر</span>
           <span class="legend-item"><span class="dot dot-tentative"></span> رزرو موقت</span>
           <span class="legend-item"><span class="dot dot-done"></span> انجام شده</span>
+          <span class="legend-item"><span class="day-paid-tick">✓</span> تسویه‌شده</span>
+          <span class="legend-item"><span class="day-paid-tick partial">✓</span> واریزی جزئی</span>
         </div>
 
         <div class="cal-grid" id="calWeekdays"></div>
@@ -538,7 +559,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label>نام استودیو / کارفرما</label>
-              <input type="text" id="genPayClient" list="clientsDatalist" required placeholder="انتخاب یا تایپ کنید..." />
+              <input type="text" id="genPayClient" list="clientsDatalist" required oninput="updateGenPayBookingOptions()" placeholder="انتخاب یا تایپ کنید..." />
             </div>
             <div class="form-group">
               <label>مبلغ واریزی (تومان)</label>
@@ -547,6 +568,12 @@
             <div class="form-group">
               <label>تاریخ واریز (شمسی)</label>
               <input type="text" id="genPayDate" required placeholder="1405/10/03" />
+            </div>
+            <div class="form-group">
+              <label>مربوط به تاریخ آفیش (اختیاری)</label>
+              <select id="genPayBookingId" onchange="onGenPayBookingChange()">
+                <option value="">— عمومی / بدون انتخاب آفیش —</option>
+              </select>
             </div>
             <div class="form-group">
               <label>توضیحات (بابت / روش پرداخت)</label>
@@ -569,6 +596,7 @@
               <tr>
                 <th>تاریخ واریز</th>
                 <th>استودیو / کارفرما</th>
+                <th>تاریخ آفیش</th>
                 <th>مبلغ (تومان)</th>
                 <th>توضیحات</th>
                 <th>عملیات</th>
@@ -968,9 +996,22 @@
         else if (dayBookings.some(b => b.status === 'done')) statusClass = 'status-done';
 
         const isToday = dStr === todayStr ? 'today' : '';
+        let paidTickHtml = '';
+        if (dayBookings.length > 0) {
+          const dayFee = dayBookings.reduce((sum, b) => sum + (Number(b.fee) || 0), 0);
+          const dayPaid = dayBookings.reduce((sum, b) => sum + getBookingTotalPaid(b), 0);
+          if (dayPaid > 0 && dayPaid >= dayFee && dayFee > 0) {
+            paidTickHtml = '<span class="day-paid-tick" title="تسویه‌شده">✓</span>';
+          } else if (dayPaid > 0) {
+            paidTickHtml = '<span class="day-paid-tick partial" title="واریزی ثبت شده (جزئی)">✓</span>';
+          }
+        }
         const badges = dayBookings.slice(0, 2).map(b => `<div class="day-badge">${escapeHtml(b.client)}</div>`).join('');
         html += `<div class="cal-day ${statusClass} ${isToday}" onclick="openBookingModal('${dStr}')">
-          <div class="day-num">${d}</div>
+          <div class="day-top">
+            <span class="day-num">${d}</span>
+            ${paidTickHtml}
+          </div>
           <div>${badges}</div>
         </div>`;
       }
@@ -985,8 +1026,14 @@
       }
       tbody.innerHTML = monthList.map(b => {
         const label = b.status === 'booked' ? 'رزرو قطعی' : b.status === 'tentative' ? 'رزرو موقت' : 'انجام شده';
+        const bPaid = getBookingTotalPaid(b);
+        const bTick = bPaid > 0
+          ? (bPaid >= b.fee && b.fee > 0
+              ? ' <span class="day-paid-tick" title="تسویه‌شده">✓</span>'
+              : ' <span class="day-paid-tick partial" title="واریزی جزئی">✓</span>')
+          : '';
         return `<tr>
-          <td>${b.date}</td>
+          <td style="white-space:nowrap;">${b.date}${bTick}</td>
           <td>${escapeHtml(b.client)}${b.project ? ` <small style="color:#64748b;">(${escapeHtml(b.project)})</small>` : ''}</td>
           <td><span class="badge badge-${b.status}">${label}</span></td>
           <td>${formatMoney(b.fee)}</td>
@@ -1155,22 +1202,64 @@
     }
 
     // ---------- General / Independent Payments ----------
+    function updateGenPayBookingOptions(selectedBookingId = '') {
+      const sel = document.getElementById('genPayBookingId');
+      if (!sel) return;
+      const clientFilter = (document.getElementById('genPayClient').value || '').trim().toLowerCase();
+      const currentVal = selectedBookingId || sel.value;
+
+      let list = [...data.bookings].sort((a, b) => b.date.localeCompare(a.date));
+      if (clientFilter) {
+        const matched = list.filter(b => (b.client || '').trim().toLowerCase().includes(clientFilter));
+        if (matched.length > 0) list = matched;
+      }
+
+      sel.innerHTML = '<option value="">— عمومی / بدون انتخاب آفیش —</option>' +
+        list.map(b => {
+          const paid = getBookingTotalPaid(b);
+          const rem = b.fee - paid;
+          const statusTxt = rem <= 0 && b.fee > 0 ? 'تسویه' : `مانده ${formatMoney(Math.max(0, rem))}`;
+          const label = `${b.date} | ${b.client}${b.project ? ' (' + b.project + ')' : ''} - ${statusTxt}`;
+          return `<option value="${b.id}">${escapeHtml(label)}</option>`;
+        }).join('');
+
+      if (currentVal && list.some(b => b.id === currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function onGenPayBookingChange() {
+      const bId = document.getElementById('genPayBookingId').value;
+      if (!bId) return;
+      const b = data.bookings.find(x => x.id === bId);
+      if (b) {
+        document.getElementById('genPayClient').value = b.client;
+      }
+    }
+
     function resetGeneralPaymentForm() {
       document.getElementById('genPayEditId').value = '';
       document.getElementById('generalPaymentForm').reset();
       document.getElementById('genPayDate').value = formatJDate(todayJ[0], todayJ[1], todayJ[2]);
       document.getElementById('genPaySubmitBtn').textContent = '+ ثبت واریزی';
       document.getElementById('genPayCancelBtn').style.display = 'none';
+      updateGenPayBookingOptions('');
     }
 
     function saveGeneralPayment(e) {
       e.preventDefault();
       const editId = document.getElementById('genPayEditId').value;
+      const bookingId = document.getElementById('genPayBookingId').value || '';
+      const linkedBooking = bookingId ? data.bookings.find(x => x.id === bookingId) : null;
       const obj = {
         id: editId || 'gp_' + Date.now(),
-        client: document.getElementById('genPayClient').value.trim(),
+        client: (linkedBooking ? linkedBooking.client : document.getElementById('genPayClient').value).trim(),
         amount: parseMoney(document.getElementById('genPayAmount').value),
         date: document.getElementById('genPayDate').value.trim(),
+        bookingId: bookingId,
+        bookingDate: linkedBooking ? linkedBooking.date : '',
         note: document.getElementById('genPayNote').value.trim()
       };
       if (obj.amount <= 0) return;
@@ -1183,6 +1272,7 @@
       saveData();
       resetGeneralPaymentForm();
       renderAccounting();
+      renderCalendar();
     }
 
     function editGeneralPayment(id) {
@@ -1190,6 +1280,7 @@
       if (!p) return;
       document.getElementById('genPayEditId').value = p.id;
       document.getElementById('genPayClient').value = p.client;
+      updateGenPayBookingOptions(p.bookingId || '');
       document.getElementById('genPayAmount').value = formatMoney(p.amount);
       document.getElementById('genPayDate').value = p.date;
       document.getElementById('genPayNote').value = p.note || '';
@@ -1203,12 +1294,16 @@
       data.generalPayments = data.generalPayments.filter(x => x.id !== id);
       saveData();
       renderAccounting();
+      renderCalendar();
     }
 
     // ---------- Per-Booking Payments (with Edit & Delete) ----------
     function getBookingTotalPaid(b) {
       const extra = (b.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      return (Number(b.initialPaid) || 0) + extra;
+      const linked = (data.generalPayments || [])
+        .filter(p => p.bookingId === b.id)
+        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      return (Number(b.initialPaid) || 0) + extra + linked;
     }
 
     function openPaymentModal(id) {
@@ -1303,6 +1398,7 @@
 
     // ---------- Accounting ----------
     function renderAccounting() {
+      updateGenPayBookingOptions();
       let totalFee = 0, totalPaid = 0;
       const studios = {};
 
@@ -1319,6 +1415,7 @@
       });
 
       data.generalPayments.forEach(p => {
+        if (p.bookingId && data.bookings.some(b => b.id === p.bookingId)) return; // Already counted in booking paid
         const amt = Number(p.amount) || 0;
         totalPaid += amt;
         const key = p.client.trim() || 'نامشخص';
@@ -1342,6 +1439,7 @@
         ? [...data.generalPayments].sort((a,b) => b.date.localeCompare(a.date)).map(p => `<tr>
             <td>${escapeHtml(p.date)}</td>
             <td><strong>${escapeHtml(p.client)}</strong></td>
+            <td>${escapeHtml(p.bookingDate || (p.bookingId && (data.bookings.find(b => b.id === p.bookingId) || {}).date) || 'عمومی')}</td>
             <td style="color:#059669; font-weight:700;">${formatMoney(p.amount)}</td>
             <td>${escapeHtml(p.note || '-')}</td>
             <td style="white-space:nowrap;">
@@ -1349,7 +1447,7 @@
               <button class="btn-danger btn-sm" onclick="deleteGeneralPayment('${p.id}')">حذف</button>
             </td>
           </tr>`).join('')
-        : `<tr><td colspan="5" style="text-align:center; color:#64748b;">واریزی مستقلی ثبت نشده است.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center; color:#64748b;">واریزی مستقلی ثبت نشده است.</td></tr>`;
 
       const sBody = document.getElementById('studioSummaryBody');
       const sKeys = Object.keys(studios);
